@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=7" />
+  <link rel="stylesheet" href="css/styles.css?v=8" />
 </head>
 <body>
   <canvas id="confetti-canvas"></canvas>
@@ -522,40 +522,102 @@
     </div>
 
     <div id="drawer-pane-labs" class="drawer-body">
-      <h4>Electrolytes &amp; Renal Panel</h4>
-      <table class="ref-table">
-        <tr><th>Parameter</th><th>Reference Range</th></tr>
-        <tr><td>Sodium (Na&#x207A;)</td><td>135–145 mEq/L</td></tr>
-        <tr><td>Potassium (K&#x207A;)</td><td>3.5–5.0 mEq/L</td></tr>
-        <tr><td>Serum Creatinine (SCr)</td><td>0.6–1.2 mg/dL</td></tr>
-        <tr><td>BUN</td><td>7–20 mg/dL</td></tr>
-        <tr><td>Corrected Ca&#xB2;&#x207A;</td><td>8.5–10.5 mg/dL</td></tr>
-        <tr><td>Bicarbonate (HCO&#x2083;&#x207B;)</td><td>22–28 mEq/L</td></tr>
-      </table>
+      <div class="lab-search-bar">
+        <input id="lab-filter-input" class="input-control" type="search" placeholder="Filter labs (e.g., ALT, WBC, MCV, INR, CrCl)..." oninput="app.filterLabs(this.value)" />
+        <div class="lab-jump-pills" role="tablist" aria-label="Lab panels">
+          <button class="lab-pill active" data-panel="all" onclick="app.filterLabPanel('all', this)">All</button>
+          <button class="lab-pill" data-panel="cbc" onclick="app.filterLabPanel('cbc', this)">CBC</button>
+          <button class="lab-pill" data-panel="lfts" onclick="app.filterLabPanel('lfts', this)">LFTs</button>
+          <button class="lab-pill" data-panel="renal" onclick="app.filterLabPanel('renal', this)">Renal</button>
+          <button class="lab-pill" data-panel="tdm" onclick="app.filterLabPanel('tdm', this)">TDM</button>
+          <button class="lab-pill" data-panel="formulas" onclick="app.filterLabPanel('formulas', this)">Formulas</button>
+        </div>
+      </div>
 
-      <h4>Therapeutic Drug Monitoring (TDM)</h4>
-      <table class="ref-table">
-        <tr><th>Drug</th><th>Target Range</th></tr>
-        <tr><td>Vancomycin (AUC/MIC)</td><td>400–600 (Trough 15–20)</td></tr>
-        <tr><td>Digoxin (HF / AF)</td><td>0.5–0.9 ng/mL</td></tr>
-        <tr><td>Phenytoin (Total / Free)</td><td>10–20 / 1–2 mcg/mL</td></tr>
-        <tr><td>Carbamazepine</td><td>4–12 mcg/mL</td></tr>
-        <tr><td>Lithium (Maintenance)</td><td>0.6–1.0 mEq/L</td></tr>
-        <tr><td>Warfarin INR (AF / Mech)</td><td>2.0–3.0 / 2.5–3.5</td></tr>
-        <tr><td>Theophylline</td><td>5–15 mcg/mL</td></tr>
-      </table>
+      <div class="lab-panel-block" data-lab-panel="cbc">
+        <h4>Complete Blood Count (CBC &amp; Differential)</h4>
+        <table class="ref-table">
+          <tr><th>Parameter</th><th>Reference Range</th></tr>
+          <tr><td>WBC (Leukocytes)</td><td>4.5–11.0 &times;10&#x2079;/L</td></tr>
+          <tr><td>Neutrophils (ANC)</td><td>40–70% (ANC 1.5–8.0 &times;10&#x2079;/L)</td></tr>
+          <tr><td>Lymphocytes</td><td>20–40% (1.0–4.8 &times;10&#x2079;/L)</td></tr>
+          <tr><td>Monocytes</td><td>2–8% (0.2–0.8 &times;10&#x2079;/L)</td></tr>
+          <tr><td>Eosinophils</td><td>1–4% (DRESS / allergy / parasites)</td></tr>
+          <tr><td>Basophils</td><td>0–1%</td></tr>
+          <tr><td>Hemoglobin (Hgb)</td><td>M: 13.5–17.5 | F: 12.0–16.0 g/dL</td></tr>
+          <tr><td>Hematocrit (Hct)</td><td>M: 41–50% | F: 36–44%</td></tr>
+          <tr><td>RBC Count</td><td>M: 4.5–5.9 | F: 4.1–5.1 &times;10&#xB9;&#xB2;/L</td></tr>
+          <tr><td>MCV</td><td>80–100 fL (&lt;80 micro, &gt;100 macro)</td></tr>
+          <tr><td>MCH / MCHC</td><td>27–33 pg / 32–36 g/dL</td></tr>
+          <tr><td>RDW</td><td>11.5–14.5%</td></tr>
+          <tr><td>Platelets (Plt)</td><td>150–400 &times;10&#x2079;/L (&lt;150: HIT / bleed)</td></tr>
+          <tr><td>Reticulocyte Count</td><td>0.5–2.0%</td></tr>
+        </table>
+      </div>
 
-      <h4>Essential Pharmacy Formulas</h4>
-      <table class="ref-table">
-        <tr><th>Formula</th><th>Equation</th></tr>
-        <tr><td>Cockcroft-Gault CrCl</td><td>[(140-Age)&#xD7;wt] / (72&#xD7;SCr) (&#xD7;0.85 F)</td></tr>
-        <tr><td>Henderson-Hasselbalch</td><td>pH = pKa + log([A&#x207B;]/[HA])</td></tr>
-        <tr><td>Loading Dose (LD)</td><td>(C_target &#xD7; Vd) / F</td></tr>
-        <tr><td>Maintenance Dose</td><td>(CL &#xD7; C_ss &#xD7; &#x3C4;) / F</td></tr>
-        <tr><td>Half-Life (1st order)</td><td>t&#xBD; = (0.693 &#xD7; Vd) / CL</td></tr>
-        <tr><td>Beer-Lambert Law</td><td>A = &#x3B5; &#xD7; b &#xD7; c</td></tr>
-        <tr><td>Corrected Phenytoin</td><td>C_meas / [(0.2 &#xD7; Alb) + 0.1]</td></tr>
-      </table>
+      <div class="lab-panel-block" data-lab-panel="lfts">
+        <h4>Liver Function Tests (LFTs &amp; Hepatic Panel)</h4>
+        <table class="ref-table">
+          <tr><th>Parameter</th><th>Reference Range</th></tr>
+          <tr><td>ALT (SGPT)</td><td>7–56 U/L (liver-specific injury)</td></tr>
+          <tr><td>AST (SGOT)</td><td>10–40 U/L (AST:ALT &gt;2:1 alcoholic)</td></tr>
+          <tr><td>Alkaline Phosphatase (ALP)</td><td>44–147 U/L (cholestasis / bone)</td></tr>
+          <tr><td>GGT (Gamma-GT)</td><td>9–48 U/L (confirms hepatic ALP)</td></tr>
+          <tr><td>Total Bilirubin</td><td>0.1–1.2 mg/dL (1.7–20.5 &mu;mol/L)</td></tr>
+          <tr><td>Direct (Conjugated) Bili</td><td>0.0–0.3 mg/dL</td></tr>
+          <tr><td>Serum Albumin</td><td>3.5–5.0 g/dL (chronic synthesis)</td></tr>
+          <tr><td>Total Protein</td><td>6.0–8.3 g/dL</td></tr>
+          <tr><td>PT / INR</td><td>11–13.5 sec / 0.8–1.1 (acute synthesis)</td></tr>
+          <tr><td>Ammonia (NH&#x2083;)</td><td>15–45 &mu;mol/L</td></tr>
+        </table>
+        <div class="dili-callout">
+          <strong>DILI Pattern (R-Ratio = [ALT/ULN] &divide; [ALP/ULN]):</strong>
+          <span>R &ge; 5 Hepatocellular (e.g., INH, acetaminophen) &bull; R &le; 2 Cholestatic (e.g., amox-clav) &bull; 2–5 Mixed</span>
+        </div>
+      </div>
+
+      <div class="lab-panel-block" data-lab-panel="renal">
+        <h4>Electrolytes &amp; Renal Panel</h4>
+        <table class="ref-table">
+          <tr><th>Parameter</th><th>Reference Range</th></tr>
+          <tr><td>Sodium (Na&#x207A;)</td><td>135–145 mEq/L</td></tr>
+          <tr><td>Potassium (K&#x207A;)</td><td>3.5–5.0 mEq/L</td></tr>
+          <tr><td>Chloride (Cl&#x207B;)</td><td>98–106 mEq/L</td></tr>
+          <tr><td>Serum Creatinine (SCr)</td><td>0.6–1.2 mg/dL</td></tr>
+          <tr><td>BUN</td><td>7–20 mg/dL</td></tr>
+          <tr><td>Corrected Ca&#xB2;&#x207A;</td><td>8.5–10.5 mg/dL</td></tr>
+          <tr><td>Magnesium (Mg&#xB2;&#x207A;)</td><td>1.7–2.2 mg/dL</td></tr>
+          <tr><td>Bicarbonate (HCO&#x2083;&#x207B;)</td><td>22–28 mEq/L</td></tr>
+        </table>
+      </div>
+
+      <div class="lab-panel-block" data-lab-panel="tdm">
+        <h4>Therapeutic Drug Monitoring (TDM)</h4>
+        <table class="ref-table">
+          <tr><th>Drug</th><th>Target Range</th></tr>
+          <tr><td>Vancomycin (AUC/MIC)</td><td>400–600 (Trough 15–20)</td></tr>
+          <tr><td>Digoxin (HF / AF)</td><td>0.5–0.9 ng/mL</td></tr>
+          <tr><td>Phenytoin (Total / Free)</td><td>10–20 / 1–2 mcg/mL</td></tr>
+          <tr><td>Carbamazepine</td><td>4–12 mcg/mL</td></tr>
+          <tr><td>Lithium (Maintenance)</td><td>0.6–1.0 mEq/L</td></tr>
+          <tr><td>Warfarin INR (AF / Mech)</td><td>2.0–3.0 / 2.5–3.5</td></tr>
+          <tr><td>Theophylline</td><td>5–15 mcg/mL</td></tr>
+        </table>
+      </div>
+
+      <div class="lab-panel-block" data-lab-panel="formulas">
+        <h4>Essential Pharmacy Formulas</h4>
+        <table class="ref-table">
+          <tr><th>Formula</th><th>Equation</th></tr>
+          <tr><td>Cockcroft-Gault CrCl</td><td>[(140-Age)&times;wt] / (72&times;SCr) (&times;0.85 F)</td></tr>
+          <tr><td>Henderson-Hasselbalch</td><td>pH = pKa + log([A&#x207B;]/[HA])</td></tr>
+          <tr><td>Loading Dose (LD)</td><td>(C_target &times; Vd) / F</td></tr>
+          <tr><td>Maintenance Dose</td><td>(CL &times; C_ss &times; &tau;) / F</td></tr>
+          <tr><td>Half-Life (1st order)</td><td>t&frac12; = (0.693 &times; Vd) / CL</td></tr>
+          <tr><td>Beer-Lambert Law</td><td>A = &epsilon; &times; b &times; c</td></tr>
+          <tr><td>Corrected Phenytoin</td><td>C_meas / [(0.2 &times; Alb) + 0.1]</td></tr>
+        </table>
+      </div>
     </div>
 
     <div id="drawer-pane-calc" class="drawer-body" style="display:none;">
@@ -593,12 +655,12 @@
   <div id="toast" class="toast"></div>
 
   <!-- Offline-Ready Question Shards -->
-  <script src="data/pharmacology.js?v=7"></script>
-  <script src="data/therapeutics.js?v=7"></script>
-  <script src="data/ipp.js?v=7"></script>
-  <script src="data/analysis.js?v=7"></script>
-  <script src="data/law_ethics.js?v=7"></script>
-  <script src="data/coc_exams.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="data/pharmacology.js?v=8"></script>
+  <script src="data/therapeutics.js?v=8"></script>
+  <script src="data/ipp.js?v=8"></script>
+  <script src="data/analysis.js?v=8"></script>
+  <script src="data/law_ethics.js?v=8"></script>
+  <script src="data/coc_exams.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>

@@ -5386,3 +5386,297 @@ input[type="range"].rx-range::-moz-range-thumb {
     display: none;
   }
 }
+
+/* ==========================================================================
+   SECTION 39: TWO-TIER ANSWER EXPLANATIONS (BIG CORRECT + WRONG DISTRACTORS)
+   & LABS DRAWER PANEL FILTER / DILI CALLOUT (v8)
+   ========================================================================== */
+
+.exp-breakdown-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.exp-correct-card {
+  position: relative;
+  border-radius: 12px;
+  padding: 16px 18px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ok-bg, #ecfdf5) 92%, var(--surface, #ffffff)),
+    color-mix(in srgb, var(--surface, #ffffff) 96%, var(--ok-bg, #ecfdf5))
+  );
+  border: 1px solid color-mix(in srgb, var(--ok-border, #10b981) 55%, transparent);
+  border-left: 4px solid var(--ok-text, #059669);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--ok-text, #059669) 8%, transparent);
+}
+
+.exp-correct-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.exp-correct-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--ok-text, #047857);
+  text-transform: uppercase;
+}
+
+.exp-correct-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--ok-text, #059669);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.exp-correct-choice-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ok-text, #059669) 14%, transparent);
+  color: var(--ok-text, #047857);
+  border: 1px solid color-mix(in srgb, var(--ok-text, #059669) 28%, transparent);
+}
+
+.exp-correct-body {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--text-primary);
+}
+
+.exp-correct-points {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface, #ffffff) 70%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--ok-border, #10b981) 45%, transparent);
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.exp-correct-points strong {
+  color: var(--text-primary);
+}
+
+.exp-wrong-section {
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--surface-alt, #f8fafc) 88%, var(--surface, #ffffff));
+  border: 1px solid var(--border, #e2e8f0);
+}
+
+.exp-wrong-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.exp-wrong-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exp-wrong-item {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.exp-wrong-item:hover {
+  border-color: color-mix(in srgb, var(--bad-border, #ef4444) 45%, var(--border, #e2e8f0));
+}
+
+.exp-wrong-item.was-chosen {
+  background: color-mix(in srgb, var(--bad-bg, #fef2f2) 85%, var(--surface, #ffffff));
+  border-color: color-mix(in srgb, var(--bad-border, #ef4444) 55%, transparent);
+  border-left: 3px solid var(--bad-text, #dc2626);
+}
+
+.exp-wrong-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  background: color-mix(in srgb, var(--bad-text, #dc2626) 11%, transparent);
+  color: var(--bad-text, #dc2626);
+  border: 1px solid color-mix(in srgb, var(--bad-text, #dc2626) 24%, transparent);
+  margin-top: 1px;
+}
+
+.exp-wrong-content {
+  min-width: 0;
+}
+
+.exp-wrong-choice-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+
+.exp-wrong-choice {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.exp-chosen-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bad-text, #dc2626);
+  color: #ffffff;
+}
+
+.exp-wrong-reason {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.mock-review-item .exp-breakdown-wrap {
+  margin-top: 10px;
+}
+
+.fc-back .exp-breakdown-wrap {
+  text-align: left;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* Lab Drawer Search, Quick Jump Pills & DILI Callout */
+.lab-search-bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--surface, #ffffff);
+  padding: 2px 0 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab-jump-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lab-pill {
+  border: 1px solid var(--border, #cbd5e1);
+  background: var(--surface-alt, #f8fafc);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.lab-pill:hover {
+  border-color: var(--teal, #0d9488);
+  color: var(--teal, #0d9488);
+}
+
+.lab-pill.active {
+  background: var(--teal, #0d9488);
+  border-color: var(--teal, #0d9488);
+  color: #ffffff;
+}
+
+.lab-panel-block {
+  margin-bottom: 16px;
+}
+
+.dili-callout {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--warn-bg, #fffbeb) 88%, var(--surface, #ffffff));
+  border: 1px solid color-mix(in srgb, var(--warn-border, #f59e0b) 45%, transparent);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dili-callout strong {
+  color: var(--warn-text, #b45309);
+  font-size: 12px;
+}
+
+[data-theme="dark"] .exp-correct-card {
+  background: linear-gradient(
+    135deg,
+    rgba(16, 185, 129, 0.12),
+    rgba(15, 23, 42, 0.9)
+  );
+}
+
+[data-theme="dark"] .exp-correct-points {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+[data-theme="dark"] .exp-wrong-section {
+  background: rgba(15, 23, 42, 0.52);
+}
+
+[data-theme="dark"] .exp-wrong-item {
+  background: rgba(30, 41, 59, 0.72);
+}
+
+[data-theme="dark"] .exp-wrong-item.was-chosen {
+  background: rgba(220, 38, 38, 0.14);
+}

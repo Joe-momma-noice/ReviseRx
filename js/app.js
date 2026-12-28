@@ -203,6 +203,8 @@ class ReviseRxApp {
             correct: Number(q.correct) || 0,
             explanation: q.explanation || `Correct answer: ${q.options[q.correct] || ''}.`,
             clincher: q.clincher || (q.explanation ? q.explanation.split('.')[0] + '.' : ''),
+            whyCorrect: q.whyCorrect || q.detailedExplanation || '',
+            optionExplanations: q.optionExplanations || q.distractorExplanations || q.wrongReasons || null,
             source_title: q.source_title || 'Open Clinical Pharmacy Bank',
             source_url: q.source_url || '',
             isAAU: String(q.id).startsWith('seed_') || String(q.id).startsWith('afri_') || /efda|ethiopi|aau|proclamation|zone iv/i.test(q.stem + ' ' + (q.source_title || ''))
@@ -239,6 +241,9 @@ class ReviseRxApp {
           options: q.options.slice(0, 4),
           correct: Number(q.correct) || 0,
           explanation: q.explanation || `Correct answer: ${q.options[q.correct] || ''}.`,
+          clincher: q.clincher || '',
+          whyCorrect: q.whyCorrect || q.detailedExplanation || '',
+          optionExplanations: q.optionExplanations || q.distractorExplanations || q.wrongReasons || null,
           isCoc: true
         };
         collected.push(norm);
@@ -817,6 +822,223 @@ class ReviseRxApp {
     this.toast('Progress reset cleanly');
   }
 
+
+  /* ========================================================================
+     v8: Lab Drawer Search & Panel Filter + Two-Tier Clinical Explanation Engine
+     ======================================================================== */
+  filterLabs(query) {
+    const q = (query || '').trim().toLowerCase();
+    const blocks = document.querySelectorAll('#drawer-pane-labs .lab-panel-block');
+    blocks.forEach(block => {
+      const rows = block.querySelectorAll('table.ref-table tr');
+      let anyRowVisible = false;
+      rows.forEach((tr, i) => {
+        if (i === 0) return;
+        const match = !q || tr.textContent.toLowerCase().includes(q);
+        tr.style.display = match ? '' : 'none';
+        if (match) anyRowVisible = true;
+      });
+      const callout = block.querySelector('.dili-callout');
+      if (callout && q && callout.textContent.toLowerCase().includes(q)) anyRowVisible = true;
+      block.style.display = anyRowVisible ? '' : 'none';
+    });
+  }
+
+  filterLabPanel(panel, btnEl) {
+    document.querySelectorAll('#drawer-pane-labs .lab-pill').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    const searchEl = document.getElementById('lab-filter-input');
+    if (searchEl) searchEl.value = '';
+    document.querySelectorAll('#drawer-pane-labs .lab-panel-block').forEach(block => {
+      const show = panel === 'all' || block.getAttribute('data-lab-panel') === panel;
+      block.style.display = show ? '' : 'none';
+      block.querySelectorAll('table.ref-table tr').forEach(tr => { tr.style.display = ''; });
+    });
+  }
+
+  getClinicalDistractorNote(optionText) {
+    const t = String(optionText || '').toLowerCase();
+    const rules = [
+      [/vancomycin/, 'Glycopeptide active strictly against Gram-positive organisms (e.g., MRSA) via D-Ala-D-Ala binding; nephrotoxic and requires AUC/MIC monitoring.'],
+      [/gentamicin|amikacin|tobramycin|aminoglycoside/, 'Bactericidal 30S aminoglycoside targeting aerobic Gram-negatives; causes concentration-dependent killing, nephrotoxicity, and ototoxicity.'],
+      [/ceftriaxone|cefotaxime|ceftazidime|cefepime|cephalosporin/, 'Beta-lactam cephalosporin inhibiting PBP-mediated peptidoglycan cross-linking; lacks activity against Enterococci and atypicals.'],
+      [/amoxicillin|ampicillin|penicillin|piperacillin|cloxacillin/, 'Penicillin beta-lactam inhibiting cell-wall transpeptidation; susceptible to beta-lactamases unless paired with an inhibitor.'],
+      [/ciprofloxacin|levofloxacin|moxifloxacin|fluoroquinolone/, 'Fluoroquinolone inhibiting DNA gyrase/topoisomerase IV; carries risks of tendinopathy, QT prolongation, and dysglycemia.'],
+      [/azithromycin|clarithromycin|erythromycin|macrolide/, '50S macrolide bacteriostatic agent covering atypicals; clarithromycin/erythromycin strongly inhibit CYP3A4 and prolong QT.'],
+      [/doxycycline|tetracycline|minocycline/, '30S tetracycline chelates divalent cations and causes photosensitivity and tooth discoloration in children <8 years.'],
+      [/metronidazole|tinidazole/, 'Nitroimidazole producing toxic free radicals in strict anaerobes and protozoa; causes disulfiram-like reactions with alcohol.'],
+      [/isoniazid|\binh\b/, 'First-line anti-TB mycolic acid synthesis inhibitor; causes peripheral neuropathy (prevented with pyridoxine) and hepatotoxicity.'],
+      [/rifampin|rifampicin/, 'Anti-TB RNA polymerase inhibitor and potent CYP450/P-gp inducer; turns body fluids orange-red.'],
+      [/pyrazinamide/, 'Sterilizing anti-TB prodrug active in acidic macrophage environments; associated with hyperuricemia/gout and hepatotoxicity.'],
+      [/ethambutol/, 'Anti-TB arabinosyl transferase inhibitor; dose-dependent optic neuritis (red-green color loss).'],
+      [/warfarin/, 'Vitamin K epoxide reductase (VKORC1) antagonist affecting factors II, VII, IX, X; monitored via INR with major CYP2C9 interactions.'],
+      [/heparin|enoxaparin|lmwh/, 'Activates antithrombin III to inhibit factor Xa (and IIa for UFH); monitored via aPTT (UFH) with HIT risk.'],
+      [/aspirin|acetylsalicylic/, 'Irreversible COX-1/COX-2 inhibitor blocking TXA2 platelet aggregation; causes GI ulceration and Reye syndrome in children.'],
+      [/clopidogrel|prasugrel|ticagrelor/, 'P2Y12 ADP receptor antagonist preventing platelet activation; clopidogrel is a CYP2C19 prodrug.'],
+      [/digoxin/, 'Na+/K+-ATPase inhibitor causing positive inotropy and vagotonic AV nodal slowing; narrow therapeutic index worsened by hypokalemia.'],
+      [/amiodarone/, 'Class III K+-channel blocker prolonging action potential duration; causes pulmonary fibrosis, thyroid dysfunction, and corneal deposits.'],
+      [/lisinopril|enalapril|captopril|ramipril|ace inhibitor/, 'ACE inhibitor reducing angiotensin II and increasing bradykinin; causes dry cough, hyperkalemia, angioedema, and teratogenicity.'],
+      [/losartan|valsartan|candesartan|\barb\b/, 'AT1 receptor blocker lowering BP without raising bradykinin; still contraindicated in pregnancy and bilateral renal artery stenosis.'],
+      [/amlodipine|nifedipine|diltiazem|verapamil|calcium channel/, 'Calcium channel blocker; dihydropyridines cause peripheral edema/reflex tachycardia, while non-DHPs slow AV conduction.'],
+      [/furosemide|bumetanide|torsemide|loop diuretic/, 'Loop diuretic inhibiting NKCC2 in the thick ascending limb; causes hypokalemia, hypomagnesemia, hyperuricemia, and ototoxicity.'],
+      [/hydrochlorothiazide|chlorthalidone|thiazide/, 'Thiazide inhibiting NCC in the distal convoluted tubule; causes hypokalemia, hypercalcemia, hyperglycemia, and hyperuricemia.'],
+      [/spironolactone|eplerenone/, 'Aldosterone receptor antagonist (K+-sparing diuretic) in the collecting duct; risks hyperkalemia and gynecomastia (spironolactone).'],
+      [/propranolol|metoprolol|atenolol|carvedilol|bisoprolol|beta.?blocker/, 'Beta-adrenergic antagonist reducing heart rate and renin release; non-selective agents risk bronchospasm in asthma.'],
+      [/atorvastatin|simvastatin|rosuvastatin|statin/, 'HMG-CoA reductase inhibitor lowering LDL-C; main toxicities are myopathy/rhabdomyolysis and transaminase elevation.'],
+      [/metformin/, 'First-line biguanide reducing hepatic gluconeogenesis via AMPK; causes GI upset, B12 deficiency, and rare lactic acidosis if eGFR <30.'],
+      [/glibenclamide|glipizide|glimepiride|sulfonylurea/, 'Insulin secretagogue closing beta-cell K-ATP channels; high risk of hypoglycemia and weight gain.'],
+      [/insulin/, 'Anabolic peptide hormone promoting GLUT4 glucose uptake; primary risk is hypoglycemia and hypokalemia.'],
+      [/phenytoin/, 'Voltage-gated Na+ channel blocker with zero-order (saturable) elimination; causes gingival hyperplasia, nystagmus, and CYP induction.'],
+      [/carbamazepine/, 'Na+ channel blocker for focal seizures and trigeminal neuralgia; causes SIADH, auto-induction, and SJS/TEN (HLA-B*1502).'],
+      [/valproate|valproic/, 'Broad-spectrum antiepileptic increasing GABA and blocking Na+/T-Ca2+ channels; hepatotoxic and strongly teratogenic (neural tube defects).'],
+      [/diazepam|lorazepam|midazolam|benzodiazepine/, 'Positive allosteric GABA-A modulator increasing Cl- channel opening frequency; risks sedation, dependence, and respiratory depression.'],
+      [/morphine|fentanyl|tramadol|codeine|opioid/, 'Mu-opioid agonist inhibiting ascending pain transmission; causes miosis, constipation, and respiratory depression reversed by naloxone.'],
+      [/naloxone/, 'Competitive mu-opioid receptor antagonist used specifically for acute opioid overdose reversal.'],
+      [/atropine/, 'Competitive muscarinic (M) receptor antagonist used for symptomatic bradycardia and organophosphate poisoning.'],
+      [/pralidoxime/, 'Acetylcholinesterase reactivator used in organophosphate poisoning before enzyme aging; does not treat carbamate toxicity.'],
+      [/salbutamol|albuterol|formoterol|salmeterol/, 'Beta-2 agonist causing bronchial smooth muscle relaxation; adverse effects include tremor, tachycardia, and hypokalemia.'],
+      [/omeprazole|pantoprazole|esomeprazole|ppi/, 'Irreversible H+/K+-ATPase proton pump inhibitor; long-term use linked to C. diff, hypomagnesemia, and B12 malabsorption.'],
+      [/ondansetron/, 'Selective 5-HT3 receptor antagonist for chemotherapy/post-op nausea; prolongs the QT interval.'],
+      [/haloperidol|chlorpromazine|risperidone|olanzapine|clozapine/, 'Antipsychotic blocking mesolimbic D2 receptors; typicals carry high EPS/TD risk while atypicals carry metabolic/agranulocytosis (clozapine) risks.'],
+      [/lithium/, 'Mood stabilizer with narrow therapeutic index (0.6–1.0 mEq/L); causes nephrogenic DI, hypothyroidism, and tremor, worsened by NSAIDs/thiazides.'],
+      [/prednisolone|dexamethasone|hydrocortisone|corticosteroid/, 'Glucocorticoid suppressing NF-kB inflammatory transcription; causes hyperglycemia, osteoporosis, adrenal suppression, and infection risk.'],
+      [/methotrexate/, 'Dihydrofolate reductase inhibitor (DMARD/antimetabolite); causes myelosuppression, hepatotoxicity, and mucositis (rescued by leucovorin/folate).'],
+      [/allopurinol|febuxostat/, 'Xanthine oxidase inhibitor for chronic urate-lowering therapy; not for acute gout flares alone and carries SJS risk (allopurinol).'],
+      [/colchicine/, 'Microtubule polymerization inhibitor for acute gout flares; narrow therapeutic index with prominent GI diarrhea and CYP3A4/P-gp toxicity.'],
+      [/fluconazole|itraconazole|ketoconazole|voriconazole|azole/, 'Azole antifungal inhibiting fungal 14-alpha-demethylase (ergosterol synthesis); potent CYP450 inhibitor and hepatotoxin.'],
+      [/amphotericin/, 'Polyene antifungal binding ergosterol to form membrane pores; notorious for infusion reactions, nephrotoxicity, and hypokalemia/hypomagnesemia.'],
+      [/artemether|lumefantrine|artesunate|chloroquine|primaquine/, 'Antimalarial agent; artemisinins act rapidly on blood schizonts, while primaquine eradicates P. vivax hypnozoites (check G6PD).'],
+      [/hplc|chromatograph/, 'Separates compounds by partitioning between mobile and stationary phases; relies on retention time rather than direct mass/spectral structure alone.'],
+      [/uv.?vis|spectro|beer.?lambert/, 'Measures absorbance of chromophores (A = εbc); requires conjugated/UV-absorbing moieties and is less selective than hyphenated methods.'],
+      [/titration|karl fischer/, 'Volumetric quantitative technique relying on stoichiometric endpoint detection (acid-base, redox, complexometric, or moisture).'],
+      [/zero.?order/, 'Constant amount of drug eliminated per unit time independent of plasma concentration (saturated enzymes, e.g., phenytoin, ethanol).'],
+      [/first.?order/, 'Constant fraction of drug eliminated per unit time proportional to plasma concentration, giving a constant half-life.'],
+      [/henderson.?hasselbalch|pka|buffer/, 'Relates solution pH, pKa, and ionized/unionized ratio (pH = pKa + log[A-]/[HA]) to predict solubility and membrane absorption.'],
+      [/efda|proclamation|schedule|prescription|controlled|ethics/, 'Governed by Ethiopian EFDA regulatory standards and pharmacy ethics; this choice misstates the required legal classification or professional duty.']
+    ];
+    for (const [rx, note] of rules) {
+      if (rx.test(t)) return note;
+    }
+    return '';
+  }
+
+  buildAnswerBreakdown(q, ans) {
+    const letters = ['A', 'B', 'C', 'D'];
+    const correctIdx = Number(q.correct) || 0;
+    const correctLetter = letters[correctIdx] || 'A';
+    const correctOpt = q.options[correctIdx] || '';
+    const baseExp = (q.whyCorrect || q.explanation || '').trim();
+    const isShortExp = baseExp.length < 90 || /^correct answer:/i.test(baseExp);
+
+    const correctNote = this.getClinicalDistractorNote(correctOpt);
+    let mainBody = baseExp;
+    if (isShortExp) {
+      const courseName = q.isCoc ? (q.category || 'Ethiopian Pharmacy COC') : (COURSE_MAP[q.course]?.name || 'Clinical Pharmacy');
+      mainBody = `${correctOpt} is the correct answer for this ${courseName} question${q.topic ? ` (${q.topic})` : ''}. ` +
+        (baseExp && !/^correct answer:/i.test(baseExp) ? baseExp + ' ' : '') +
+        (correctNote ? `${correctNote} ` : '') +
+        `This directly matches the key clinical, pharmacological, or regulatory criteria presented in the stem.`;
+    } else if (correctNote && !baseExp.toLowerCase().includes(correctNote.slice(0, 24).toLowerCase())) {
+      mainBody = `${baseExp} Clinical mechanism context: ${correctNote}`;
+    }
+
+    // Parse sentences in baseExp to see if any sentence specifically addresses a distractor
+    const expSentences = baseExp.split(/(?<=[.!?])\s+/).filter(Boolean);
+
+    const wrongItems = [];
+    for (let i = 0; i < q.options.length; i++) {
+      if (i === correctIdx) continue;
+      const optText = q.options[i] || '';
+      const letter = letters[i];
+      let reason = '';
+
+      // 1. Check explicit per-option explanation from data shard if present
+      if (q.optionExplanations) {
+        if (Array.isArray(q.optionExplanations) && q.optionExplanations[i]) {
+          reason = String(q.optionExplanations[i]).trim();
+        } else if (typeof q.optionExplanations === 'object') {
+          reason = String(q.optionExplanations[i] || q.optionExplanations[letter] || q.optionExplanations[letter.toLowerCase()] || '').trim();
+        }
+      }
+
+      // 2. Check if explanation text already mentions this distractor option
+      if (!reason && optText.length >= 4) {
+        const keyToken = optText.toLowerCase().replace(/[^a-z0-9\s-]/g, '').split(/\s+/).find(w => w.length >= 5);
+        if (keyToken) {
+          const hit = expSentences.find(s => s.toLowerCase().includes(keyToken) && !s.toLowerCase().includes(correctOpt.toLowerCase().slice(0, 10)));
+          if (hit) reason = hit;
+        }
+      }
+
+      // 3. Check clinical pharmacy drug/concept dictionary
+      if (!reason) {
+        const dictNote = this.getClinicalDistractorNote(optText);
+        if (dictNote) {
+          reason = `Incorrect here — ${dictNote}`;
+        }
+      }
+
+      // 4. Clean stem-aware clinical contrast fallback
+      if (!reason) {
+        reason = `Incorrect — "${optText}" does not satisfy the specific clinical/pharmacological criterion asked in this vignette, unlike ${correctLetter} (${correctOpt}).`;
+      }
+
+      wrongItems.push({
+        idx: i,
+        letter,
+        text: optText,
+        reason,
+        wasChosen: ans && !ans.correct && ans.chosen === i
+      });
+    }
+
+    return {
+      correctLetter,
+      correctOpt,
+      mainBody,
+      wrongItems
+    };
+  }
+
+  renderExplanationBreakdownHtml(q, ans) {
+    const bd = this.buildAnswerBreakdown(q, ans);
+    const wrongHtml = bd.wrongItems.map(item => `
+      <div class="exp-wrong-item ${item.wasChosen ? 'was-chosen' : ''}">
+        <span class="exp-wrong-letter">${item.letter}</span>
+        <div class="exp-wrong-content">
+          <div class="exp-wrong-choice-line">
+            <span class="exp-wrong-choice">${this.esc(item.text)}</span>
+            ${item.wasChosen ? '<span class="exp-chosen-tag">Your Choice</span>' : ''}
+          </div>
+          <p class="exp-wrong-reason">${this.esc(item.reason)}</p>
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="exp-breakdown-wrap">
+        <div class="exp-correct-card">
+          <div class="exp-correct-head">
+            <div class="exp-correct-title">
+              <span class="exp-correct-badge">&#x2713;</span>
+              <span>Why Option ${bd.correctLetter} Is Correct</span>
+            </div>
+            <span class="exp-correct-choice-pill">${this.esc(bd.correctOpt)}</span>
+          </div>
+          <p class="exp-correct-body">${this.esc(bd.mainBody)}</p>
+        </div>
+
+        <div class="exp-wrong-section">
+          <div class="exp-wrong-heading">
+            <span>Why the Other Choices Are Wrong</span>
+            <span>${bd.wrongItems.length} distractors</span>
+          </div>
+          <div class="exp-wrong-list">${wrongHtml}</div>
+        </div>
+      </div>
+    `;
+  }
+
   /* ========================================================================
      Question Bank Engine
      ======================================================================== */
@@ -956,7 +1178,7 @@ class ReviseRxApp {
             <button class="tool-chip" onclick="app.retryQuestion('${q.id}')">Retry</button>
           </div>
         </div>
-        <p class="exp-body">${this.esc(q.explanation)}</p>
+        ${this.renderExplanationBreakdownHtml(q, ans)}
         ${q.clincher ? `
           <div class="clincher-callout">
             <div class="clincher-label">Exam Clues &amp; Clincher</div>
@@ -1278,7 +1500,7 @@ class ReviseRxApp {
             <div class="mock-review-meta">${q.isCoc ? this.esc(q.category) : COURSE_MAP[q.course].short} • ${this.esc(q.topic)}</div>
             <div class="mock-review-stem">${this.esc(q.stem)}</div>
             <div class="mock-review-answer">Correct: ${letters[q.correct]}. ${this.esc(q.options[q.correct])}</div>
-            <div class="mock-review-exp">${this.esc(q.explanation)}</div>
+            <div class="mock-review-exp">${this.renderExplanationBreakdownHtml(q, null)}</div>
           </div>
         `).join('') : '<p style="color:var(--ok-text);font-weight:600;">100% — zero missed questions.</p>'}
       </div>
@@ -1390,7 +1612,7 @@ class ReviseRxApp {
             <div>
               <div class="tag-badge aau" style="margin-bottom:12px;">Correct Answer: ${letters[q.correct]}</div>
               <h3 style="margin:0 0 14px;font-size:18px;">${this.esc(q.options[q.correct])}</h3>
-              <p class="exp-body">${this.esc(q.explanation)}</p>
+              ${this.renderExplanationBreakdownHtml(q, null)}
             </div>
             <div style="font-size:12.5px;color:var(--text-muted);">Rate your recall below to schedule next SM-2 review</div>
           </div>
@@ -1571,7 +1793,7 @@ class ReviseRxApp {
             <button class="tool-chip" onclick="app.retryCocQuestion('${q.id}')">Retry</button>
           </div>
         </div>
-        <p class="exp-body">${this.esc(q.explanation)}</p>
+        ${this.renderExplanationBreakdownHtml(q, ans)}
         <div class="rx-notes-card">
           <div class="rx-notes-label"><span>Personal Study Note (auto-saved)</span><span style="font-size:11px;color:var(--text-muted);">${savedNote ? 'Saved' : 'Optional'}</span></div>
           <textarea class="rx-notes-textarea" placeholder="Add your own note for this COC exam question..." oninput="app.saveQuestionNote('${q.id}', this.value)">${this.esc(savedNote)}</textarea>
