@@ -337,13 +337,22 @@ class ReviseRxApp {
   applyTheme() {
     document.documentElement.setAttribute('data-theme', this.state.theme);
     const btn = document.getElementById('theme-toggle-btn');
-    if (btn) btn.innerHTML = this.state.theme === 'dark' ? '&#x2600;&#xFE0F;' : '&#x1F319;';
+    if (btn) {
+      btn.innerHTML = this.state.theme === 'dark'
+        ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
+        : '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    }
   }
 
   toggleTheme() {
     this.state.theme = this.state.theme === 'dark' ? 'light' : 'dark';
     this.saveState();
     this.applyTheme();
+  }
+
+  toggleMobileSidebar() {
+    const sb = document.getElementById('sidebar');
+    if (sb) sb.classList.toggle('mobile-open');
   }
 
   navigate(viewId) {
@@ -354,6 +363,21 @@ class ReviseRxApp {
     document.querySelectorAll('.nav-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.view === viewId);
     });
+
+    const titles = {
+      dashboard: 'Dashboard',
+      qbank: 'Question Bank',
+      coc: 'COC Exams',
+      mocks: 'Timed Mocks',
+      clinchers: 'Clinchers',
+      mistakes: 'Mistake Log',
+      curriculum: 'Curriculum'
+    };
+    const topTitle = document.getElementById('topbar-title');
+    if (topTitle) topTitle.textContent = titles[viewId] || 'ReviseRx';
+
+    const sb = document.getElementById('sidebar');
+    if (sb) sb.classList.remove('mobile-open');
 
     if (viewId === 'dashboard') this.renderDashboard();
     if (viewId === 'qbank') {
@@ -408,26 +432,33 @@ class ReviseRxApp {
     document.getElementById('header-streak').textContent = this.state.streak;
     const due = this.getDueMistakeIds().length;
     const badge = document.getElementById('mistake-nav-badge');
-    badge.textContent = due;
-    badge.classList.toggle('zero', due === 0);
+    if (badge) {
+      badge.textContent = due;
+      badge.classList.toggle('zero', due === 0);
+      badge.classList.toggle('alert', due > 0);
+    }
+    const qbBadge = document.getElementById('qbank-nav-badge');
+    if (qbBadge) qbBadge.textContent = this.questions.length.toLocaleString();
     const cocBadge = document.getElementById('coc-nav-badge');
     if (cocBadge) cocBadge.textContent = this.cocQuestions.length.toLocaleString();
   }
 
   renderDashboard() {
-    const total = this.questions.length;
+    const bankTotal = this.questions.length;
+    const cocTotal = this.cocQuestions.length;
+    const combinedTotal = bankTotal + cocTotal;
+    const uniqueCocPapers = new Set(this.cocQuestions.map(q => q.exam)).size;
     const ansEntries = Object.values(this.state.answers);
     const answered = ansEntries.length;
     const correct = ansEntries.filter(a => a.correct).length;
     const acc = answered ? Math.round((correct / answered) * 100) : 0;
 
-    // Readiness score combines accuracy (70%) + coverage progress (30%)
-    const coveragePct = total ? Math.min(100, (answered / Math.min(total, 500)) * 100) : 0;
+    const coveragePct = combinedTotal ? Math.min(100, (answered / Math.min(combinedTotal, 500)) * 100) : 0;
     const readiness = answered ? Math.round(acc * 0.72 + coveragePct * 0.28) : 0;
 
     document.getElementById('hero-bank-count').textContent =
-      `${total.toLocaleString()} Verified Questions • 5 AAU Clinical Courses`;
-    document.getElementById('kpi-total').textContent = total.toLocaleString();
+      `${combinedTotal.toLocaleString()} Verified Questions • 5 AAU Courses + ${uniqueCocPapers} COC Papers`;
+    document.getElementById('kpi-total').textContent = combinedTotal.toLocaleString();
     document.getElementById('kpi-accuracy').textContent = answered ? `${acc}%` : '—';
     document.getElementById('kpi-mistakes').textContent = this.getDueMistakeIds().length;
     document.getElementById('kpi-best-streak').textContent = this.state.bestStreak;
@@ -446,30 +477,47 @@ class ReviseRxApp {
     document.getElementById('daily-progress-text').textContent = `${todayCount}/${goal}`;
     document.getElementById('ring-daily').style.strokeDashoffset = circ * (1 - dailyPct / 100);
 
-    // 5 Course Cards
+    // 5 Core Course Mastery Rows (Revise MSRA / Segmented Progress Style)
     const grid = document.getElementById('dashboard-courses-grid');
     grid.innerHTML = COURSES.map(c => {
       const cQs = this.questions.filter(q => q.course === c.id);
       const cAns = cQs.filter(q => this.state.answers[q.id]);
       const cOk = cAns.filter(q => this.state.answers[q.id].correct);
+      const cBad = cAns.length - cOk.length;
       const pct = cQs.length ? Math.round((cAns.length / cQs.length) * 100) : 0;
       const cAcc = cAns.length ? Math.round((cOk.length / cAns.length) * 100) : null;
+
+      const totalSegs = 20;
+      const filledSegs = cQs.length ? Math.min(totalSegs, Math.round((cAns.length / cQs.length) * totalSegs)) : 0;
+      const minVisible = cAns.length > 0 && filledSegs === 0 ? 1 : filledSegs;
+      const okSegs = cAns.length ? Math.round((cOk.length / cAns.length) * minVisible) : 0;
+      const badSegs = minVisible - okSegs;
+      let ticksHtml = '';
+      for (let i = 0; i < totalSegs; i++) {
+        let tCls = 'seg-tick';
+        if (i < okSegs) tCls += ' ok';
+        else if (i < okSegs + badSegs) tCls += ' bad';
+        ticksHtml += `<span class="${tCls}"></span>`;
+      }
+
       return `
-        <div class="course-card" style="--course-accent:${c.color}" onclick="app.openFilteredQBank('${c.id}', 'all')">
-          <div class="course-top">
-            <div class="course-icon">${c.icon}</div>
-            <span class="course-count-pill">${cQs.length.toLocaleString()} Qs</span>
+        <div class="course-row" onclick="app.openFilteredQBank('${c.id}', 'all')">
+          <div>
+            <div class="course-row-title">
+              <span class="course-dot" style="background:${c.color}"></span>
+              ${c.name}
+            </div>
+            <div class="course-row-sub">${c.desc}</div>
           </div>
           <div>
-            <h3 class="course-name">${c.name}</h3>
-            <p class="course-desc">${c.desc}</p>
+            <div class="seg-bar" aria-label="Course mastery progress">${ticksHtml}</div>
+            <div class="seg-meta">
+              <span>${cAns.length.toLocaleString()} / ${cQs.length.toLocaleString()} done (${pct}%)</span>
+              <span>${cAcc !== null ? cAcc + '% accuracy' : 'Not started'}</span>
+            </div>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width:${pct}%"></div>
-          </div>
-          <div class="course-stats-row">
-            <span>${cAns.length.toLocaleString()} done (${pct}%)</span>
-            <span>${cAcc !== null ? cAcc + '% accuracy' : 'Not started'}</span>
+          <div>
+            <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); app.openFilteredQBank('${c.id}', 'all')">Practise &#x2192;</button>
           </div>
         </div>
       `;
@@ -480,8 +528,9 @@ class ReviseRxApp {
     for (const [id, rec] of Object.entries(this.state.answers)) {
       const q = this.byId.get(id);
       if (!q) continue;
-      const key = `${COURSE_MAP[q.course].short}: ${q.topic}`;
-      if (!topicStats[key]) topicStats[key] = { ok: 0, total: 0, course: q.course, topic: q.topic };
+      const cInfo = COURSE_MAP[q.course];
+      const key = q.isCoc ? `COC: ${q.exam}` : `${cInfo ? cInfo.short : 'Course'}: ${q.topic}`;
+      if (!topicStats[key]) topicStats[key] = { ok: 0, total: 0 };
       topicStats[key].total++;
       if (rec.correct) topicStats[key].ok++;
     }
@@ -491,14 +540,14 @@ class ReviseRxApp {
 
     const weakEl = document.getElementById('weak-topics-list');
     if (!sorted.length) {
-      weakEl.innerHTML = `<div style="padding:18px;border-radius:12px;background:var(--bg-subtle);font-size:13.5px;color:var(--text-muted);">Answer a few questions to unlock your live topic weakness radar.</div>`;
+      weakEl.innerHTML = `<div style="padding:16px;border-radius:10px;background:var(--bg-canvas);border:1px solid var(--border);font-size:13px;color:var(--text-muted);">Answer a few questions to unlock your live topic performance radar.</div>`;
     } else {
       weakEl.innerHTML = sorted.map(([label, st]) => {
         const pct = Math.round((st.ok / st.total) * 100);
-        const col = pct < 60 ? 'var(--rose)' : pct < 80 ? 'var(--amber)' : 'var(--emerald)';
+        const col = pct < 60 ? '#ef4444' : pct < 80 ? '#f59e0b' : '#10b981';
         return `
           <div style="margin-bottom:12px;">
-            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:5px;">
               <span>${this.esc(label)}</span>
               <span style="color:${col}">${pct}% (${st.ok}/${st.total})</span>
             </div>
@@ -624,7 +673,6 @@ class ReviseRxApp {
     if (!this.qbPool.length) {
       stage.innerHTML = `
         <div class="empty-state">
-          <div style="font-size:34px;margin-bottom:10px;">&#x1F50D;</div>
           <h3 style="margin:0 0 6px;color:var(--text-primary);">No matching questions</h3>
           <p style="margin:0 0 16px;">Try clearing your search or switching the status filter back to All.</p>
           <button class="btn btn-primary btn-sm" onclick="app.openFilteredQBank('all', 'all')">Show All Questions</button>
@@ -640,6 +688,7 @@ class ReviseRxApp {
     const isHighlighted = this.stemHighlighted.has(q.id);
     const struck = this.struckOptions[q.id] || new Set();
     const pending = this.examPendingChoice[q.id];
+    const progressPct = Math.round(((this.qbIndex + 1) / this.qbPool.length) * 100);
 
     const letters = ['A', 'B', 'C', 'D'];
     const optionsHtml = q.options.map((opt, idx) => {
@@ -656,8 +705,11 @@ class ReviseRxApp {
       return `
         <div class="option-row">
           <button class="${cls}" ${ans ? 'disabled' : ''} onclick="app.selectOption(${idx})">
-            <span class="option-letter">${badge}</span>
-            <span class="option-text">${this.esc(opt)}</span>
+            <span class="option-left">
+              <span class="option-letter">${badge}</span>
+              <span class="option-text">${this.esc(opt)}</span>
+            </span>
+            ${!ans ? '<span class="option-plus" aria-hidden="true">+</span>' : ''}
           </button>
           ${!ans ? `<button class="strike-btn" title="Cross out option" onclick="app.toggleStrike('${q.id}', ${idx})">&#x2715;</button>` : ''}
         </div>
@@ -672,17 +724,17 @@ class ReviseRxApp {
       <div class="explanation-box ${ans.correct ? 'is-correct' : 'is-wrong'}">
         <div class="exp-header">
           <div class="exp-verdict ${ans.correct ? 'ok' : 'bad'}">
-            ${ans.correct ? '&#x2705; Correct! Well reasoned.' : `&#x274C; Incorrect — Correct answer is ${letters[q.correct]}`}
+            ${ans.correct ? 'Correct' : `Incorrect — Answer is ${letters[q.correct]}`}
           </div>
-          <div style="display:flex;gap:8px;">
-            <button class="tool-chip" onclick="app.addToMistakeLog('${q.id}')">&#x1F501; Queue in Mistake Log</button>
-            <button class="tool-chip" onclick="app.retryQuestion('${q.id}')">&#x21BA; Retry</button>
+          <div style="display:flex;gap:6px;">
+            <button class="tool-chip" onclick="app.addToMistakeLog('${q.id}')">Add to Mistake Log</button>
+            <button class="tool-chip" onclick="app.retryQuestion('${q.id}')">Retry</button>
           </div>
         </div>
         <p class="exp-body">${this.esc(q.explanation)}</p>
         ${q.clincher ? `
           <div class="clincher-callout">
-            <div class="clincher-label">&#x26A1; High-Yield Clincher</div>
+            <div class="clincher-label">Exam Clues &amp; Clincher</div>
             <div class="clincher-text">${this.esc(q.clincher)}</div>
           </div>
         ` : ''}
@@ -694,17 +746,18 @@ class ReviseRxApp {
     ` : '';
 
     stage.innerHTML = `
+      <div class="q-progress-bar"><div class="q-progress-fill" style="width:${progressPct}%"></div></div>
       <div class="q-meta-bar">
         <div class="q-badges">
-          <span class="tag-badge" style="background:color-mix(in srgb, ${course.color} 14%, transparent);color:${course.color};">${course.short}</span>
+          <span class="tag-badge" style="background:color-mix(in srgb, ${course.color} 12%, transparent);color:${course.color};border-color:color-mix(in srgb, ${course.color} 28%, transparent);">${course.short}</span>
           <span class="tag-badge neutral">${this.esc(q.topic)}</span>
-          ${q.isAAU ? '<span class="tag-badge aau">AAU / Ethiopian Clinical</span>' : ''}
+          ${q.isAAU ? '<span class="tag-badge aau">Ethiopian STG / EFDA</span>' : ''}
           <span class="tag-badge neutral">Q ${(this.qbIndex + 1).toLocaleString()} / ${this.qbPool.length.toLocaleString()}</span>
         </div>
         <div class="q-tools">
-          <button class="tool-chip ${isHighlighted ? 'active' : ''}" onclick="app.toggleHighlight('${q.id}')" title="Highlight question stem">&#x1F58D;&#xFE0F; Highlight</button>
-          <button class="tool-chip ${isFlagged ? 'active' : ''}" onclick="app.toggleFlag('${q.id}')" title="Flag for review (F)">&#x1F6A9; ${isFlagged ? 'Flagged' : 'Flag'}</button>
-          <button class="tool-chip" onclick="app.openLabDrawer()" title="Lab values & TDM (L)">&#x1F9EA; Labs</button>
+          <button class="tool-chip ${isHighlighted ? 'active' : ''}" onclick="app.toggleHighlight('${q.id}')" title="Highlight question stem">Highlight</button>
+          <button class="tool-chip ${isFlagged ? 'active' : ''}" onclick="app.toggleFlag('${q.id}')" title="Flag for review (F)">${isFlagged ? 'Flagged' : 'Flag'}</button>
+          <button class="tool-chip" onclick="app.openLabDrawer()" title="Lab values & TDM (L)">Labs</button>
         </div>
       </div>
 
@@ -716,7 +769,7 @@ class ReviseRxApp {
 
       <div class="q-nav-footer">
         <button class="btn btn-secondary" onclick="app.stepQuestion(-1)" ${this.qbIndex === 0 ? 'disabled' : ''}>&#x2190; Previous</button>
-        <span style="font-size:13px;color:var(--text-muted);font-weight:600;">
+        <span style="font-size:12.5px;color:var(--text-muted);font-weight:500;">
           ${ans ? 'Press N for next question' : 'Press 1–4 to answer'}
         </span>
         <button class="btn btn-primary" onclick="app.stepQuestion(1)" ${this.qbIndex >= this.qbPool.length - 1 ? 'disabled' : ''}>Next &#x2192;</button>
@@ -777,7 +830,7 @@ class ReviseRxApp {
       if (this.state.streak > this.state.bestStreak) this.state.bestStreak = this.state.streak;
       if (this.state.streak > 0 && this.state.streak % 5 === 0) {
         this.fireConfetti();
-        this.toast(`🔥 ${this.state.streak} in a row! Keep rolling!`);
+        this.toast(`${this.state.streak} in a row — keep rolling!`);
       }
     } else {
       this.state.streak = 0;
@@ -908,35 +961,40 @@ class ReviseRxApp {
     const chosen = m.responses[q.id];
     const letters = ['A', 'B', 'C', 'D'];
     const answeredCount = Object.keys(m.responses).length;
+    const progressPct = Math.round(((m.index + 1) / m.items.length) * 100);
 
     const runner = document.getElementById('mock-runner');
     runner.innerHTML = `
       <div class="mock-timer-bar">
         <div>
-          <div style="font-size:12px;opacity:0.75;text-transform:uppercase;letter-spacing:0.05em;">Timed Mock In Progress</div>
-          <div style="font-weight:700;">Question ${m.index + 1} of ${m.items.length} • ${answeredCount} answered</div>
+          <div style="font-size:11.5px;opacity:0.75;text-transform:uppercase;letter-spacing:0.05em;">Timed Mock In Progress</div>
+          <div style="font-weight:700;font-size:14.5px;">Question ${m.index + 1} of ${m.items.length} • ${answeredCount} answered</div>
         </div>
         <div style="display:flex;align-items:center;gap:14px;">
           <div id="mock-timer-readout" class="timer-readout ${m.secondsLeft < 180 ? 'urgent' : ''}">${this.formatTime(m.secondsLeft)}</div>
-          <button class="btn btn-emerald btn-sm" onclick="app.finishMock()">Finish & Score</button>
+          <button class="btn btn-emerald btn-sm" onclick="app.finishMock()">Finish &amp; Score</button>
         </div>
       </div>
 
       <div class="qbank-layout">
         <div class="question-stage">
+          <div class="q-progress-bar"><div class="q-progress-fill" style="width:${progressPct}%"></div></div>
           <div class="q-meta-bar">
             <div class="q-badges">
-              <span class="tag-badge">${course.short}</span>
+              <span class="tag-badge">${q.isCoc ? this.esc(q.category) : course.short}</span>
               <span class="tag-badge neutral">${this.esc(q.topic)}</span>
             </div>
-            <button class="tool-chip ${m.flags.has(q.id) ? 'active' : ''}" onclick="app.toggleMockFlag('${q.id}')">&#x1F6A9; Flag</button>
+            <button class="tool-chip ${m.flags.has(q.id) ? 'active' : ''}" onclick="app.toggleMockFlag('${q.id}')">${m.flags.has(q.id) ? 'Flagged' : 'Flag'}</button>
           </div>
           <p class="q-stem">${this.esc(q.stem)}</p>
           <div class="options-list">
             ${q.options.map((opt, idx) => `
               <button class="option-btn ${chosen === idx ? 'selected' : ''}" onclick="app.selectMockOption('${q.id}', ${idx})">
-                <span class="option-letter">${letters[idx]}</span>
-                <span class="option-text">${this.esc(opt)}</span>
+                <span class="option-left">
+                  <span class="option-letter">${letters[idx]}</span>
+                  <span class="option-text">${this.esc(opt)}</span>
+                </span>
+                <span class="option-plus" aria-hidden="true">+</span>
               </button>
             `).join('')}
           </div>
@@ -1025,20 +1083,20 @@ class ReviseRxApp {
       <div class="panel-card" style="margin-bottom:20px;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
           <div>
-            <span class="tag-badge ${passed ? 'aau' : ''}" style="${passed ? '' : 'background:var(--rose-soft);color:var(--rose);'}">
-              ${passed ? '&#x1F389; PASS (&#x2265;70%)' : 'NEEDS REVIEW (<70%)'}
+            <span class="tag-badge ${passed ? 'aau' : ''}" style="${passed ? '' : 'background:var(--bad-bg);color:var(--bad-text);border-color:var(--bad-border);'}">
+              ${passed ? 'PASS (&#x2265;70%)' : 'NEEDS REVIEW (<70%)'}
             </span>
-            <h2 class="section-title" style="font-size:28px;margin-top:8px;">${pct}% — ${ok} / ${m.items.length} Correct</h2>
+            <h2 class="section-title" style="font-size:26px;margin-top:8px;">${pct}% — ${ok} / ${m.items.length} Correct</h2>
             <p class="section-sub">Time used: ${this.formatTime(m.totalSeconds - m.secondsLeft)}</p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            ${missed.length ? `<button class="btn btn-emerald" onclick="app.queueMockMissed()">&#x1F501; Add ${missed.length} Missed to Mistake Log</button>` : ''}
+            ${missed.length ? `<button class="btn btn-emerald" onclick="app.queueMockMissed()">Add ${missed.length} Missed to Mistake Log</button>` : ''}
             <button class="btn btn-secondary" onclick="app.exitMockResults()">Back to Mock Lobby</button>
           </div>
         </div>
 
         <div style="margin-top:22px;">
-          <h3 style="margin:0 0 12px;font-size:15px;">Breakdown by Course</h3>
+          <h3 style="margin:0 0 12px;font-size:14.5px;">Breakdown by Course</h3>
           ${Object.entries(byCourse).map(([cid, st]) => {
             const p = Math.round((st.ok / st.total) * 100);
             const c = COURSE_MAP[cid];
@@ -1055,15 +1113,15 @@ class ReviseRxApp {
       </div>
 
       <div class="panel-card">
-        <h3 class="section-title" style="font-size:17px;margin-bottom:14px;">Missed Questions Review (${missed.length})</h3>
+        <h3 class="section-title" style="font-size:16px;margin-bottom:14px;">Missed Questions Review (${missed.length})</h3>
         ${missed.length ? missed.map(q => `
-          <div style="padding:14px 0;border-bottom:1px solid var(--border-subtle);">
-            <div style="font-size:12px;font-weight:700;color:var(--brand);margin-bottom:4px;">${COURSE_MAP[q.course].short} • ${this.esc(q.topic)}</div>
+          <div style="padding:14px 0;border-bottom:1px solid var(--border);">
+            <div style="font-size:12px;font-weight:700;color:var(--teal);margin-bottom:4px;">${q.isCoc ? this.esc(q.category) : COURSE_MAP[q.course].short} • ${this.esc(q.topic)}</div>
             <div style="font-weight:600;margin-bottom:6px;">${this.esc(q.stem)}</div>
-            <div style="font-size:13.5px;color:var(--emerald);font-weight:600;margin-bottom:4px;">Correct: ${letters[q.correct]}. ${this.esc(q.options[q.correct])}</div>
+            <div style="font-size:13.5px;color:var(--ok-text);font-weight:600;margin-bottom:4px;">Correct: ${letters[q.correct]}. ${this.esc(q.options[q.correct])}</div>
             <div style="font-size:13px;color:var(--text-secondary);">${this.esc(q.explanation)}</div>
           </div>
-        `).join('') : '<p style="color:var(--emerald);font-weight:600;">Flawless 100% — zero missed questions!</p>'}
+        `).join('') : '<p style="color:var(--ok-text);font-weight:600;">100% — zero missed questions.</p>'}
       </div>
     `;
     this._lastMockMissed = missed.map(q => q.id);
@@ -1170,10 +1228,9 @@ class ReviseRxApp {
     if (!dueIds.length) {
       stage.innerHTML = `
         <div class="empty-state">
-          <div style="font-size:40px;margin-bottom:10px;">&#x1F389;</div>
-          <h3 style="margin:0 0 8px;color:var(--text-primary);">Mistake Log Clear!</h3>
-          <p style="margin:0 0 18px;">You have zero overdue flashcards. Any question you miss in the Q-Bank or Timed Mocks automatically appears here.</p>
-          <button class="btn btn-primary" onclick="app.navigate('qbank')">Practice Question Bank</button>
+          <h3 style="margin:0 0 8px;color:var(--text-primary);">Mistake Log Clear</h3>
+          <p style="margin:0 0 18px;">You have zero overdue flashcards. Any question you miss in the Question Bank, COC Exams, or Timed Mocks automatically appears here.</p>
+          <button class="btn btn-primary" onclick="app.navigate('qbank')">Practise Question Bank</button>
         </div>
       `;
       return;
@@ -1190,7 +1247,7 @@ class ReviseRxApp {
           <div class="fc-face fc-front">
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-                <span class="tag-badge" style="background:color-mix(in srgb, ${c.color} 14%, transparent);color:${c.color};">${c.short} • ${this.esc(q.topic)}</span>
+                <span class="tag-badge" style="background:color-mix(in srgb, ${c.color} 12%, transparent);color:${c.color};border-color:color-mix(in srgb, ${c.color} 28%, transparent);">${q.isCoc ? this.esc(q.category) : c.short} • ${this.esc(q.topic)}</span>
                 <span style="font-size:12px;color:var(--text-muted);font-weight:600;">${dueIds.length} remaining</span>
               </div>
               <p class="q-stem" style="margin-bottom:16px;">${this.esc(q.stem)}</p>
@@ -1198,7 +1255,7 @@ class ReviseRxApp {
                 ${q.options.map((o, i) => `<div><strong>${letters[i]}.</strong> ${this.esc(o)}</div>`).join('')}
               </div>
             </div>
-            <div style="text-align:center;font-size:13px;font-weight:700;color:var(--brand);padding-top:16px;">Click card to reveal clinical answer &#x21BB;</div>
+            <div style="text-align:center;font-size:13px;font-weight:700;color:var(--teal);padding-top:16px;">Click card to reveal clinical answer &#x21BB;</div>
           </div>
 
           <div class="fc-face fc-back">
@@ -1213,9 +1270,9 @@ class ReviseRxApp {
       </div>
 
       <div class="sm2-row">
-        <button class="btn btn-secondary" style="border-color:var(--rose);color:var(--rose);" onclick="app.gradeMistake('${q.id}', 1)">Again (&lt;10m)</button>
-        <button class="btn btn-secondary" style="border-color:var(--amber);color:var(--amber);" onclick="app.gradeMistake('${q.id}', 2)">Hard (1d)</button>
-        <button class="btn btn-secondary" style="border-color:var(--brand);color:var(--brand);" onclick="app.gradeMistake('${q.id}', 3)">Good (3d)</button>
+        <button class="btn btn-secondary" style="border-color:var(--bad-border);color:var(--bad-text);" onclick="app.gradeMistake('${q.id}', 1)">Again (&lt;10m)</button>
+        <button class="btn btn-secondary" style="border-color:var(--warn-border);color:var(--warn-text);" onclick="app.gradeMistake('${q.id}', 2)">Hard (1d)</button>
+        <button class="btn btn-secondary" style="border-color:var(--teal-border);color:var(--teal);" onclick="app.gradeMistake('${q.id}', 3)">Good (3d)</button>
         <button class="btn btn-emerald" onclick="app.gradeMistake('${q.id}', 4)">Easy (7d)</button>
       </div>
     `;
@@ -1264,14 +1321,14 @@ class ReviseRxApp {
       return `
         <div class="curr-module">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <div class="course-icon" style="--course-accent:${c.color}">${c.icon}</div>
-              <div>
-                <h3 class="course-name">${c.name}</h3>
-                <div style="font-size:12.5px;color:var(--text-muted);">${doneCount} of ${c.syllabus.length} core competencies mastered (${pct}%)</div>
+            <div>
+              <div class="course-row-title">
+                <span class="course-dot" style="background:${c.color}"></span>
+                ${c.name}
               </div>
+              <div style="font-size:12.5px;color:var(--text-muted);padding-left:18px;margin-top:2px;">${doneCount} of ${c.syllabus.length} core competencies mastered (${pct}%)</div>
             </div>
-            <button class="btn btn-secondary btn-sm" onclick="app.openFilteredQBank('${c.id}', 'all')">Practice ${c.short} &#x2192;</button>
+            <button class="btn btn-secondary btn-sm" onclick="app.openFilteredQBank('${c.id}', 'all')">Practise ${c.short} &#x2192;</button>
           </div>
           <div class="progress-track" style="margin-top:14px;">
             <div class="progress-fill" style="width:${pct}%;background:${c.color}"></div>
@@ -1386,7 +1443,6 @@ class ReviseRxApp {
     if (!this.cocPool.length) {
       stage.innerHTML = `
         <div class="empty-state">
-          <div style="font-size:34px;margin-bottom:10px;">&#x1F4DD;</div>
           <h3 style="margin:0 0 6px;color:var(--text-primary);">No matching COC exam questions</h3>
           <p style="margin:0 0 16px;">Try clearing your search or selecting All Exam Papers.</p>
           <button class="btn btn-primary btn-sm" onclick="app.setCocCategory('all')">Show All COC Questions</button>
@@ -1401,6 +1457,7 @@ class ReviseRxApp {
     const isHighlighted = this.stemHighlighted.has(q.id);
     const struck = this.struckOptions[q.id] || new Set();
     const letters = ['A', 'B', 'C', 'D'];
+    const progressPct = Math.round(((this.cocIndex + 1) / this.cocPool.length) * 100);
 
     const optionsHtml = q.options.map((opt, idx) => {
       let cls = 'option-btn';
@@ -1413,8 +1470,11 @@ class ReviseRxApp {
       return `
         <div class="option-row">
           <button class="${cls}" ${ans ? 'disabled' : ''} onclick="app.selectCocOption(${idx})">
-            <span class="option-letter">${badge}</span>
-            <span class="option-text">${this.esc(opt)}</span>
+            <span class="option-left">
+              <span class="option-letter">${badge}</span>
+              <span class="option-text">${this.esc(opt)}</span>
+            </span>
+            ${!ans ? '<span class="option-plus" aria-hidden="true">+</span>' : ''}
           </button>
           ${!ans ? `<button class="strike-btn" title="Cross out option" onclick="app.toggleCocStrike('${q.id}', ${idx})">&#x2715;</button>` : ''}
         </div>
@@ -1425,11 +1485,11 @@ class ReviseRxApp {
       <div class="explanation-box ${ans.correct ? 'is-correct' : 'is-wrong'}">
         <div class="exp-header">
           <div class="exp-verdict ${ans.correct ? 'ok' : 'bad'}">
-            ${ans.correct ? '&#x2705; Correct!' : `&#x274C; Incorrect — Correct answer is ${letters[q.correct]}`}
+            ${ans.correct ? 'Correct' : `Incorrect — Answer is ${letters[q.correct]}`}
           </div>
-          <div style="display:flex;gap:8px;">
-            <button class="tool-chip" onclick="app.addToMistakeLog('${q.id}')">&#x1F501; Queue in Mistake Log</button>
-            <button class="tool-chip" onclick="app.retryCocQuestion('${q.id}')">&#x21BA; Retry</button>
+          <div style="display:flex;gap:6px;">
+            <button class="tool-chip" onclick="app.addToMistakeLog('${q.id}')">Add to Mistake Log</button>
+            <button class="tool-chip" onclick="app.retryCocQuestion('${q.id}')">Retry</button>
           </div>
         </div>
         <p class="exp-body">${this.esc(q.explanation)}</p>
@@ -1441,6 +1501,7 @@ class ReviseRxApp {
     ` : '';
 
     stage.innerHTML = `
+      <div class="q-progress-bar"><div class="q-progress-fill" style="width:${progressPct}%"></div></div>
       <div class="q-meta-bar">
         <div class="q-badges">
           <span class="tag-badge aau">${this.esc(q.category)}</span>
@@ -1448,9 +1509,9 @@ class ReviseRxApp {
           <span class="tag-badge neutral">Q ${(this.cocIndex + 1).toLocaleString()} / ${this.cocPool.length.toLocaleString()}</span>
         </div>
         <div class="q-tools">
-          <button class="tool-chip ${isHighlighted ? 'active' : ''}" onclick="app.toggleCocHighlight('${q.id}')">&#x1F58D;&#xFE0F; Highlight</button>
-          <button class="tool-chip ${isFlagged ? 'active' : ''}" onclick="app.toggleCocFlag('${q.id}')">&#x1F6A9; ${isFlagged ? 'Flagged' : 'Flag'}</button>
-          <button class="tool-chip" onclick="app.openLabDrawer()">&#x1F9EA; Labs</button>
+          <button class="tool-chip ${isHighlighted ? 'active' : ''}" onclick="app.toggleCocHighlight('${q.id}')">Highlight</button>
+          <button class="tool-chip ${isFlagged ? 'active' : ''}" onclick="app.toggleCocFlag('${q.id}')">${isFlagged ? 'Flagged' : 'Flag'}</button>
+          <button class="tool-chip" onclick="app.openLabDrawer()">Labs</button>
         </div>
       </div>
 
@@ -1460,7 +1521,7 @@ class ReviseRxApp {
 
       <div class="q-nav-footer">
         <button class="btn btn-secondary" onclick="app.stepCocQuestion(-1)" ${this.cocIndex === 0 ? 'disabled' : ''}>&#x2190; Previous</button>
-        <span style="font-size:13px;color:var(--text-muted);font-weight:600;">
+        <span style="font-size:12.5px;color:var(--text-muted);font-weight:500;">
           ${ans ? 'Press N for next question' : 'Press 1–4 to answer'}
         </span>
         <button class="btn btn-primary" onclick="app.stepCocQuestion(1)" ${this.cocIndex >= this.cocPool.length - 1 ? 'disabled' : ''}>Next &#x2192;</button>
@@ -1508,7 +1569,7 @@ class ReviseRxApp {
       if (this.state.streak > this.state.bestStreak) this.state.bestStreak = this.state.streak;
       if (this.state.streak > 0 && this.state.streak % 5 === 0) {
         this.fireConfetti();
-        this.toast(`🔥 ${this.state.streak} in a row!`);
+        this.toast(`${this.state.streak} in a row!`);
       }
     } else {
       this.state.streak = 0;
