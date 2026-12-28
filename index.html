@@ -7,13 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=5" />
+  <link rel="stylesheet" href="css/styles.css?v=7" />
 </head>
 <body>
   <canvas id="confetti-canvas"></canvas>
 
   <div class="app-shell">
-    <!-- Clean Left Sidebar (Revise MSRA App Shell) -->
+    <!-- Left Navigation Sidebar (Revise MSRA + Quesmed Studio Shell) -->
     <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
       <div class="sidebar-brand" onclick="app.navigate('dashboard')">
         <div class="brand-mark">Rx</div>
@@ -77,10 +77,10 @@
       </nav>
 
       <div class="sidebar-footer">
-        <button class="nav-btn" onclick="app.toggleLabDrawer()">
+        <button class="nav-btn" onclick="app.openLabDrawer('labs')">
           <span class="nav-btn-left">
             <svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 18a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/></svg>
-            Lab Values &amp; TDM
+            Labs &amp; Calculators
           </span>
           <span class="kbd">L</span>
         </button>
@@ -100,15 +100,32 @@
           </button>
           <h1 id="topbar-title" class="topbar-title">Dashboard</h1>
         </div>
+
         <div class="topbar-right">
-          <div class="streak-chip" title="Current correct streak">
+          <button class="cmdk-trigger" onclick="app.openCmdK()" title="Quick Jump &amp; Search (Ctrl+K)">
+            <span class="cmdk-trigger-left">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span class="cmdk-label">Quick jump...</span>
+            </span>
+            <span class="kbd">Ctrl K</span>
+          </button>
+
+          <div class="streak-chip" id="streak-chip" title="Current correct streak">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 4-2.5 6-2.5 9.5a3.5 3.5 0 0 0 7 0c0-2-1-3.5-1.5-4.5 2 1 4 3.5 4 7a7 7 0 1 1-14 0c0-4.5 3.5-7.5 7-12z"/></svg>
             <span id="header-streak">0</span>
           </div>
-          <button class="icon-btn" onclick="app.toggleLabDrawer()" title="Lab Values & TDM (L)">
+
+          <button class="icon-btn" onclick="app.cycleFontSize()" title="Cycle stem text size">A&#xB1;</button>
+
+          <button class="icon-btn" id="focus-toggle-btn" onclick="app.toggleFocusMode()" title="Distraction-free Exam Focus Mode">
+            <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+
+          <button class="icon-btn" onclick="app.toggleLabDrawer()" title="Lab Values &amp; Clinical Calculators (L)">
             <svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 18a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/></svg>
             Labs
           </button>
+
           <button class="icon-btn" id="theme-toggle-btn" onclick="app.toggleTheme()" title="Toggle Light / Dark Mode">
             <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
@@ -118,6 +135,18 @@
       <main class="app-main">
         <!-- 1. DASHBOARD -->
         <section id="view-dashboard" class="view-section active">
+          <!-- Quesmed-Style Exam Countdown Strip -->
+          <div class="exam-countdown-bar">
+            <div class="countdown-left">
+              <span class="countdown-pill" id="countdown-days-pill">Set Target</span>
+              <span id="exam-countdown-text">Set your COC, Exit, or AAU exam date to track your daily pace.</span>
+            </div>
+            <div class="countdown-right">
+              <label for="exam-date-input" class="sr-only">Exam Date</label>
+              <input id="exam-date-input" type="date" class="input-control countdown-date-input" onchange="app.setExamDate(this.value)" />
+            </div>
+          </div>
+
           <div class="dash-header-card">
             <div>
               <div class="eyebrow-tag" id="hero-bank-count">Loading clinical bank...</div>
@@ -129,6 +158,7 @@
                 <button class="btn btn-primary" onclick="app.startSmartPractice()">Continue Revision</button>
                 <button class="btn btn-emerald" onclick="app.navigate('coc')">Open COC Exams</button>
                 <button class="btn btn-secondary" onclick="app.navigate('mocks')">Timed Mock</button>
+                <button class="btn btn-secondary" onclick="app.openLabDrawer('calc')">Clinical Calculators</button>
               </div>
             </div>
 
@@ -192,27 +222,34 @@
 
           <div id="dashboard-courses-grid" class="courses-list-card"></div>
 
-          <div class="dash-bottom">
+          <!-- AMBOSS-Style Live Percentile Bell Curve + Focused Modes -->
+          <div class="analytics-row">
             <div class="panel-card">
-              <h3 class="section-title">Focused Revision Modes</h3>
-              <p class="section-sub">Jump directly into high-yield subsets</p>
-              <div class="quick-actions-grid">
-                <button class="quick-tile" onclick="app.openFilteredQBank('all', 'aau')">
-                  <div class="quick-tile-title">Ethiopian STG &amp; EFDA</div>
-                  <div class="quick-tile-sub">STG 4th Ed, IMNCI &amp; Proclamation 1112/2019</div>
-                </button>
-                <button class="quick-tile" onclick="app.navigate('coc')">
-                  <div class="quick-tile-title">COC &amp; Exit Exams</div>
-                  <div class="quick-tile-sub">30 imported Ethiopian pharmacy papers</div>
-                </button>
-                <button class="quick-tile" onclick="app.openFilteredQBank('all', 'incorrect')">
-                  <div class="quick-tile-title">Incorrect Questions</div>
-                  <div class="quick-tile-sub">Re-attempt missed clinical vignettes</div>
-                </button>
-                <button class="quick-tile" onclick="app.openFilteredQBank('all', 'flagged')">
-                  <div class="quick-tile-title">Flagged Questions</div>
-                  <div class="quick-tile-sub">Bookmarked items for review</div>
-                </button>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div>
+                  <h3 class="section-title">Cohort Percentile Projection</h3>
+                  <p class="section-sub" id="bell-percentile-label">Answer questions to plot your projected standing</p>
+                </div>
+                <span class="tag-badge" id="bell-badge">Calibrating</span>
+              </div>
+              <div class="bell-curve-wrap">
+                <svg class="bell-curve-svg" viewBox="0 0 360 120" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="bellTealGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.32" />
+                      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  <path class="bell-curve-area" d="M 10,112 C 65,112 95,98 130,52 C 155,18 170,10 180,10 C 190,10 205,18 230,52 C 265,98 295,112 350,112 Z" />
+                  <path class="bell-curve-line" d="M 10,112 C 65,112 95,98 130,52 C 155,18 170,10 180,10 C 190,10 205,18 230,52 C 265,98 295,112 350,112" />
+                  <line id="bell-marker-line" class="bell-marker-line" x1="180" y1="10" x2="180" y2="112" />
+                  <circle id="bell-marker-dot" class="bell-marker-dot" cx="180" cy="10" r="5.5" />
+                </svg>
+                <div class="bell-caption">
+                  <span>0%</span>
+                  <span>Pass Threshold (70%)</span>
+                  <span>100%</span>
+                </div>
               </div>
             </div>
 
@@ -220,6 +257,29 @@
               <h3 class="section-title">Topic Performance Radar</h3>
               <p class="section-sub">Lowest accuracy topics surface automatically</p>
               <div id="weak-topics-list" style="margin-top:14px;"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3 class="section-title">Focused Revision Modes</h3>
+            <p class="section-sub">Jump directly into high-yield subsets</p>
+            <div class="quick-actions-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+              <button class="quick-tile" onclick="app.openFilteredQBank('all', 'aau')">
+                <div class="quick-tile-title">Ethiopian STG &amp; EFDA</div>
+                <div class="quick-tile-sub">STG 4th Ed, IMNCI &amp; Proclamation 1112/2019</div>
+              </button>
+              <button class="quick-tile" onclick="app.navigate('coc')">
+                <div class="quick-tile-title">COC &amp; Exit Exams</div>
+                <div class="quick-tile-sub">30 imported Ethiopian pharmacy papers</div>
+              </button>
+              <button class="quick-tile" onclick="app.openFilteredQBank('all', 'incorrect')">
+                <div class="quick-tile-title">Incorrect Questions</div>
+                <div class="quick-tile-sub">Re-attempt missed clinical vignettes</div>
+              </button>
+              <button class="quick-tile" onclick="app.openFilteredQBank('all', 'flagged')">
+                <div class="quick-tile-title">Flagged Questions</div>
+                <div class="quick-tile-sub">Bookmarked items for review</div>
+              </button>
             </div>
           </div>
         </section>
@@ -433,18 +493,36 @@
     </div>
   </div>
 
-  <!-- Slide-Over Lab Values & TDM Drawer -->
+  <!-- Ctrl+K Quick Command Palette -->
+  <div id="cmdk-backdrop" class="cmdk-backdrop" onclick="if(event.target===this) app.closeCmdK()">
+    <div class="cmdk-dialog" role="dialog" aria-label="Quick Command Palette">
+      <div class="cmdk-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="cmdk-input" class="cmdk-input" type="text" placeholder="Jump to course, COC paper, calculator, or view..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="cmdk-results" class="cmdk-results"></div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Lab Values & Interactive Clinical Calculators Drawer -->
   <div id="drawer-backdrop" class="drawer-backdrop" onclick="app.closeLabDrawer()"></div>
-  <aside id="lab-drawer" class="lab-drawer" aria-label="Clinical Lab Values and TDM Reference">
+  <aside id="lab-drawer" class="lab-drawer" aria-label="Clinical Lab Values and Calculators">
     <div class="drawer-head">
       <div>
-        <h3 class="section-title">Normal Lab Values &amp; TDM</h3>
+        <h3 class="section-title">Clinical Reference &amp; Calculators</h3>
         <div style="font-size:12px;color:var(--text-muted);">Press <span class="kbd">L</span> anytime to toggle</div>
       </div>
       <button class="icon-btn" onclick="app.closeLabDrawer()">Close</button>
     </div>
-    <div class="drawer-body">
-      <h4 style="margin:0 0 8px;font-size:13px;">Electrolytes &amp; Renal Panel</h4>
+
+    <div class="drawer-tabs">
+      <button id="drawer-tab-labs" class="drawer-tab-btn active" onclick="app.switchDrawerTab('labs')">Normal Labs &amp; TDM</button>
+      <button id="drawer-tab-calc" class="drawer-tab-btn" onclick="app.switchDrawerTab('calc')">Pharmacy Calculators</button>
+    </div>
+
+    <div id="drawer-pane-labs" class="drawer-body">
+      <h4>Electrolytes &amp; Renal Panel</h4>
       <table class="ref-table">
         <tr><th>Parameter</th><th>Reference Range</th></tr>
         <tr><td>Sodium (Na&#x207A;)</td><td>135–145 mEq/L</td></tr>
@@ -455,7 +533,7 @@
         <tr><td>Bicarbonate (HCO&#x2083;&#x207B;)</td><td>22–28 mEq/L</td></tr>
       </table>
 
-      <h4 style="margin:0 0 8px;font-size:13px;">Therapeutic Drug Monitoring (TDM)</h4>
+      <h4>Therapeutic Drug Monitoring (TDM)</h4>
       <table class="ref-table">
         <tr><th>Drug</th><th>Target Range</th></tr>
         <tr><td>Vancomycin (AUC/MIC)</td><td>400–600 (Trough 15–20)</td></tr>
@@ -467,7 +545,7 @@
         <tr><td>Theophylline</td><td>5–15 mcg/mL</td></tr>
       </table>
 
-      <h4 style="margin:0 0 8px;font-size:13px;">Essential Pharmacy Formulas</h4>
+      <h4>Essential Pharmacy Formulas</h4>
       <table class="ref-table">
         <tr><th>Formula</th><th>Equation</th></tr>
         <tr><td>Cockcroft-Gault CrCl</td><td>[(140-Age)&#xD7;wt] / (72&#xD7;SCr) (&#xD7;0.85 F)</td></tr>
@@ -479,17 +557,48 @@
         <tr><td>Corrected Phenytoin</td><td>C_meas / [(0.2 &#xD7; Alb) + 0.1]</td></tr>
       </table>
     </div>
+
+    <div id="drawer-pane-calc" class="drawer-body" style="display:none;">
+      <div class="calc-card">
+        <div class="calc-card-title">Cockcroft-Gault Creatinine Clearance</div>
+        <div class="calc-grid">
+          <div class="calc-field"><label>Age (yrs)</label><input id="cg-age" class="input-control" type="number" value="55" oninput="app.calcCrCl()" /></div>
+          <div class="calc-field"><label>Weight (kg)</label><input id="cg-wt" class="input-control" type="number" value="70" oninput="app.calcCrCl()" /></div>
+          <div class="calc-field"><label>SCr (mg/dL)</label><input id="cg-scr" class="input-control" type="number" step="0.1" value="1.2" oninput="app.calcCrCl()" /></div>
+          <div class="calc-field"><label>Sex</label><select id="cg-sex" class="select-control" onchange="app.calcCrCl()"><option value="1">Male</option><option value="0.85">Female</option></select></div>
+        </div>
+        <div class="calc-result"><span>Estimated CrCl</span><span id="cg-out">68.9 mL/min</span></div>
+      </div>
+
+      <div class="calc-card">
+        <div class="calc-card-title">Corrected Phenytoin (Winter-Tozer)</div>
+        <div class="calc-grid">
+          <div class="calc-field"><label>Measured Level (mcg/mL)</label><input id="ph-lvl" class="input-control" type="number" step="0.5" value="8.0" oninput="app.calcPhenytoin()" /></div>
+          <div class="calc-field"><label>Albumin (g/dL)</label><input id="ph-alb" class="input-control" type="number" step="0.1" value="2.2" oninput="app.calcPhenytoin()" /></div>
+        </div>
+        <div class="calc-result"><span>Corrected Level</span><span id="ph-out">14.8 mcg/mL</span></div>
+      </div>
+
+      <div class="calc-card">
+        <div class="calc-card-title">Albumin-Corrected Calcium</div>
+        <div class="calc-grid">
+          <div class="calc-field"><label>Measured Ca (mg/dL)</label><input id="ca-lvl" class="input-control" type="number" step="0.1" value="7.8" oninput="app.calcCalcium()" /></div>
+          <div class="calc-field"><label>Albumin (g/dL)</label><input id="ca-alb" class="input-control" type="number" step="0.1" value="2.5" oninput="app.calcCalcium()" /></div>
+        </div>
+        <div class="calc-result"><span>Corrected Ca&#xB2;&#x207A;</span><span id="ca-out">9.0 mg/dL</span></div>
+      </div>
+    </div>
   </aside>
 
   <div id="toast" class="toast"></div>
 
   <!-- Offline-Ready Question Shards -->
-  <script src="data/pharmacology.js?v=5"></script>
-  <script src="data/therapeutics.js?v=5"></script>
-  <script src="data/ipp.js?v=5"></script>
-  <script src="data/analysis.js?v=5"></script>
-  <script src="data/law_ethics.js?v=5"></script>
-  <script src="data/coc_exams.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="data/pharmacology.js?v=7"></script>
+  <script src="data/therapeutics.js?v=7"></script>
+  <script src="data/ipp.js?v=7"></script>
+  <script src="data/analysis.js?v=7"></script>
+  <script src="data/law_ethics.js?v=7"></script>
+  <script src="data/coc_exams.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>
