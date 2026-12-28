@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReviseRx — Clinical Pharmacy Revision Platform (AAU + Global)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sticky Glass Navigation Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-lockup" onclick="app.navigate('dashboard')" title="Back to Command Centre">
+        <div class="brand-mark">Rx</div>
+        <div class="brand-text">
+          <div class="brand-name">Revise<span>Rx</span></div>
+          <div class="brand-sub">AAU Clinical Pharmacy • Global Practice</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Main Navigation">
+        <button class="nav-btn active" data-view="dashboard" onclick="app.navigate('dashboard')">Command Centre</button>
+        <button class="nav-btn" data-view="qbank" onclick="app.navigate('qbank')">Question Bank</button>
+        <button class="nav-btn" data-view="mocks" onclick="app.navigate('mocks')">Timed Mocks</button>
+        <button class="nav-btn" data-view="clinchers" onclick="app.navigate('clinchers')">Clinchers</button>
+        <button class="nav-btn" data-view="mistakes" onclick="app.navigate('mistakes')">
+          Mistake Log <span id="mistake-nav-badge" class="nav-badge zero">0</span>
+        </button>
+        <button class="nav-btn" data-view="curriculum" onclick="app.navigate('curriculum')">Curriculum</button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="streak-chip" title="Current consecutive correct streak">
+          <span>&#x1F525;</span> <span id="header-streak">0</span>
+        </div>
+        <button class="icon-btn" onclick="app.toggleLabDrawer()" title="Normal Lab Values & TDM (Press L)">&#x1F9EA;</button>
+        <button class="icon-btn" id="theme-toggle-btn" onclick="app.toggleTheme()" title="Toggle Light / Midnight Dark Mode">&#x1F319;</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- 1. COMMAND CENTRE -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="hero-banner">
+        <div>
+          <div class="hero-eyebrow">
+            <span>&#x2728;</span>
+            <span id="hero-bank-count">Loading clinical bank...</span>
+          </div>
+          <h1 class="hero-title">Master Clinical Pharmacy with Speed, Precision & Active Recall.</h1>
+          <p class="hero-sub">
+            Built around the Addis Ababa University 5-course clinical pharmacy core — Pharmacology, Integrated Therapeutics, IPP, Pharmaceutical Analysis, and Pharmacy Law & Ethics — enriched with global clinical practice & Ethiopian EFDA/STG pearls.
+          </p>
+          <div class="hero-cta-row">
+            <button class="btn hero-btn-light" onclick="app.startSmartPractice()">&#x25B6; Continue Studying</button>
+            <button class="btn hero-btn-glass" onclick="app.navigate('mocks')">&#x23F1; Launch Timed Mock</button>
+            <button class="btn hero-btn-glass" onclick="app.openLabDrawer()">&#x1F9EA; Lab & TDM Drawer</button>
+          </div>
+        </div>
+
+        <div class="hero-rings">
+          <div class="ring-card">
+            <div class="svg-ring-wrap">
+              <svg viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="40"></circle>
+                <circle id="ring-readiness" class="ring-fg" cx="50" cy="50" r="40" stroke="#34d399" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+              </svg>
+              <div class="ring-center"><span id="readiness-pct">0%</span></div>
+            </div>
+            <div class="ring-label">Exam Readiness</div>
+            <div class="ring-meta" id="readiness-meta">Answer Qs to calibrate</div>
+          </div>
+
+          <div class="ring-card" onclick="app.cycleDailyGoal()" style="cursor:pointer" title="Click to adjust daily target">
+            <div class="svg-ring-wrap">
+              <svg viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="40"></circle>
+                <circle id="ring-daily" class="ring-fg" cx="50" cy="50" r="40" stroke="#60a5fa" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+              </svg>
+              <div class="ring-center"><span id="daily-progress-text">0/30</span></div>
+            </div>
+            <div class="ring-label">Today's Goal</div>
+            <div class="ring-meta">Click to adjust target</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:var(--brand-soft);color:var(--brand);">&#x1F4DA;</div>
+          <div>
+            <div class="kpi-val" id="kpi-total">0</div>
+            <div class="kpi-lbl">Verified Questions Loaded</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:var(--emerald-soft);color:var(--emerald);">&#x2705;</div>
+          <div>
+            <div class="kpi-val" id="kpi-accuracy">—</div>
+            <div class="kpi-lbl">Overall Accuracy</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:var(--rose-soft);color:var(--rose);">&#x1F501;</div>
+          <div>
+            <div class="kpi-val" id="kpi-mistakes">0</div>
+            <div class="kpi-lbl">Due in Mistake Log</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:var(--amber-soft);color:var(--amber);">&#x1F3C6;</div>
+          <div>
+            <div class="kpi-val" id="kpi-best-streak">0</div>
+            <div class="kpi-lbl">Best Correct Streak</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">5 Core AAU Clinical Pharmacy Courses</h2>
+          <p class="section-sub">Click any course to jump straight into its filtered question bank</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="app.resetProgressPrompt()">Reset Progress</button>
+      </div>
+
+      <div id="dashboard-courses-grid" class="courses-grid"></div>
+
+      <div class="dash-bottom">
+        <div class="panel-card">
+          <h3 class="section-title" style="font-size:17px;">High-Impact Study Actions</h3>
+          <p class="section-sub">Targeted revision modes modeled on Revise MSRA</p>
+          <div class="quick-actions-grid">
+            <button class="quick-tile" onclick="app.openFilteredQBank('all', 'aau')">
+              <div class="quick-tile-title">&#x1F1EA;&#x1F1F9; AAU & EFDA Focus</div>
+              <div class="quick-tile-sub">Ethiopian STG, Proclamation 1112/2019 & COC seeds</div>
+            </button>
+            <button class="quick-tile" onclick="app.openFilteredQBank('all', 'incorrect')">
+              <div class="quick-tile-title">&#x1F3AF; Drill Missed Questions</div>
+              <div class="quick-tile-sub">Re-attempt every question you got wrong</div>
+            </button>
+            <button class="quick-tile" onclick="app.openFilteredQBank('all', 'flagged')">
+              <div class="quick-tile-title">&#x1F6A9; Flagged for Review</div>
+              <div class="quick-tile-sub">Your bookmarked tricky vignettes</div>
+            </button>
+            <button class="quick-tile" onclick="app.navigate('clinchers')">
+              <div class="quick-tile-title">&#x26A1; High-Yield Clinchers</div>
+              <div class="quick-tile-sub">Rapid-fire pearls with confidence ratings</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3 class="section-title" style="font-size:17px;">Topic Performance Radar</h3>
+          <p class="section-sub">Weakest answered topics bubble to the top automatically</p>
+          <div id="weak-topics-list" style="margin-top:14px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. QUESTION BANK -->
+    <section id="view-qbank" class="view-section">
+      <div class="qbank-toolbar">
+        <div id="qbank-course-pills" class="course-pills-row"></div>
+        <div class="filters-controls-row">
+          <input id="qbank-search" class="input-control search-box" type="search" placeholder="Search drugs, mechanisms, HPLC, EFDA, clinical vignettes..." />
+          <select id="qbank-topic" class="select-control" aria-label="Filter by topic">
+            <option value="all">All Topics</option>
+          </select>
+          <select id="qbank-status" class="select-control" aria-label="Filter by status">
+            <option value="all">All Statuses</option>
+            <option value="unseen">Unseen Only</option>
+            <option value="incorrect">Incorrect Only</option>
+            <option value="flagged">Flagged Only</option>
+            <option value="aau">AAU / Ethiopian / Seed Focus</option>
+          </select>
+          <select id="qbank-mode" class="select-control" aria-label="Study mode">
+            <option value="study">Study Mode (Instant Feedback)</option>
+            <option value="exam">Exam Mode (Submit to Reveal)</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="app.shuffleCurrentPool()" title="Shuffle filtered questions">&#x1F500; Shuffle</button>
+        </div>
+      </div>
+
+      <div class="qbank-layout">
+        <div id="qbank-stage" class="question-stage"></div>
+
+        <aside class="nav-rail">
+          <h3 class="rail-title">Question Navigator</h3>
+          <p class="rail-sub" id="rail-counter">0 of 0 matching</p>
+          <div class="jump-row">
+            <input id="jump-input" class="input-control" type="number" min="1" placeholder="Jump to #..." />
+            <button class="btn btn-secondary btn-sm" onclick="app.jumpToQuestion()">Go</button>
+          </div>
+          <div id="nav-grid" class="nav-grid"></div>
+          <div class="shortcuts-hint">
+            <span><span class="kbd">1-4</span> Answer</span>
+            <span><span class="kbd">N</span> Next</span>
+            <span><span class="kbd">P</span> Prev</span>
+            <span><span class="kbd">F</span> Flag</span>
+            <span><span class="kbd">L</span> Labs</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. TIMED MOCKS -->
+    <section id="view-mocks" class="view-section">
+      <div id="mock-lobby">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Timed Clinical Pharmacy Mock Exams</h2>
+            <p class="section-sub">Simulate AAU Comprehensive & Ethiopian COC exam pressure with post-mock analytics</p>
+          </div>
+        </div>
+
+        <div class="mock-presets-grid">
+          <div class="mock-card">
+            <span class="tag-badge">Quick Sprint</span>
+            <h3 class="course-name" style="font-size:19px;">20-Question Clinical Sprint</h3>
+            <p class="course-desc">Balanced across all 5 courses • 20 minutes • Ideal for daily active recall between ward rounds.</p>
+            <button class="btn btn-primary" style="margin-top:auto" onclick="app.startMock(20, 20, 'all')">Start 20Q Mock</button>
+          </div>
+          <div class="mock-card">
+            <span class="tag-badge aau">Exam Block</span>
+            <h3 class="course-name" style="font-size:19px;">50-Question AAU Clinical Block</h3>
+            <p class="course-desc">Weighted towards Pharmacology & Therapeutics with IPP, Analysis & Law • 50 minutes.</p>
+            <button class="btn btn-emerald" style="margin-top:auto" onclick="app.startMock(50, 50, 'all')">Start 50Q Mock</button>
+          </div>
+          <div class="mock-card">
+            <span class="tag-badge" style="background:var(--amber-soft);color:var(--amber);">Full Simulation</span>
+            <h3 class="course-name" style="font-size:19px;">100-Question Full Licensure Mock</h3>
+            <p class="course-desc">Endurance simulation across all 5 courses • 100 minutes • Full breakdown & mistake-log export.</p>
+            <button class="btn btn-primary" style="margin-top:auto" onclick="app.startMock(100, 100, 'all')">Start 100Q Full Mock</button>
+          </div>
+          <div class="mock-card">
+            <span class="tag-badge neutral">Custom Builder</span>
+            <h3 class="course-name" style="font-size:19px;">Single-Course Targeted Mock</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+              <select id="custom-mock-course" class="select-control">
+                <option value="pharmacology">Pharmacology</option>
+                <option value="therapeutics">Integrated Therapeutics</option>
+                <option value="ipp">Integrated Physical Pharmacy & Pharmaceutics (IPP)</option>
+                <option value="analysis">Pharmaceutical Analysis</option>
+                <option value="law_ethics">Pharmacy Law & Ethics</option>
+              </select>
+              <select id="custom-mock-count" class="select-control">
+                <option value="20">20 Questions (20 min)</option>
+                <option value="40" selected>40 Questions (40 min)</option>
+                <option value="60">60 Questions (60 min)</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary" style="margin-top:auto" onclick="app.startCustomMock()">Launch Custom Mock</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="mock-runner" style="display:none;"></div>
+      <div id="mock-results" style="display:none;"></div>
+    </section>
+
+    <!-- 4. HIGH-YIELD CLINCHERS -->
+    <section id="view-clinchers" class="view-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">High-Yield Clinical Clinchers</h2>
+          <p class="section-sub">Rapid-fire clinical pearls with confidence ratings (Need to Learn • Shaky • Mastered)</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="clincher-course-filter" class="select-control" onchange="app.renderClinchers()">
+            <option value="all">All 5 Courses</option>
+            <option value="pharmacology">Pharmacology</option>
+            <option value="therapeutics">Integrated Therapeutics</option>
+            <option value="ipp">IPP</option>
+            <option value="analysis">Pharmaceutical Analysis</option>
+            <option value="law_ethics">Pharmacy Law & Ethics</option>
+          </select>
+          <select id="clincher-conf-filter" class="select-control" onchange="app.renderClinchers()">
+            <option value="all">All Confidence Levels</option>
+            <option value="unrated">Unrated</option>
+            <option value="learn">Need to Learn</option>
+            <option value="shaky">Shaky</option>
+            <option value="master">Mastered</option>
+          </select>
+        </div>
+      </div>
+      <div id="clinchers-grid" class="clinchers-grid"></div>
+      <div style="text-align:center;margin-top:20px;">
+        <button id="clinchers-more-btn" class="btn btn-secondary" onclick="app.loadMoreClinchers()" style="display:none;">Load More Clinchers</button>
+      </div>
+    </section>
+
+    <!-- 5. MISTAKE LOG (SM-2 SPACED REPETITION) -->
+    <section id="view-mistakes" class="view-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Mistake Log — SM-2 Spaced Repetition</h2>
+          <p class="section-sub">Every missed question automatically turns into an active-recall flashcard</p>
+        </div>
+        <div id="mistake-stats-pill" class="tag-badge neutral">0 due</div>
+      </div>
+      <div id="mistakes-stage"></div>
+    </section>
+
+    <!-- 6. CURRICULUM & NOTES -->
+    <section id="view-curriculum" class="view-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">AAU 5-Course Clinical Pharmacy Curriculum & Checklist</h2>
+          <p class="section-sub">Track syllabus mastery across Addis Ababa University & global clinical pharmacy competencies</p>
+        </div>
+      </div>
+      <div id="curriculum-stack" class="curriculum-stack"></div>
+    </section>
+  </main>
+
+  <!-- Slide-Over Lab Values & TDM Reference Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="app.closeLabDrawer()"></div>
+  <aside id="lab-drawer" class="lab-drawer" aria-label="Clinical Lab Values and TDM Reference">
+    <div class="drawer-head">
+      <div>
+        <h3 class="section-title" style="font-size:18px;">Clinical Lab Values & TDM</h3>
+        <div style="font-size:12px;color:var(--text-muted);">Press <span class="kbd">L</span> anytime to toggle</div>
+      </div>
+      <button class="icon-btn" onclick="app.closeLabDrawer()">&#x2715;</button>
+    </div>
+    <div class="drawer-body">
+      <h4 style="margin:0 0 8px;">Electrolytes & Renal Panel</h4>
+      <table class="ref-table">
+        <tr><th>Parameter</th><th>Reference Range</th></tr>
+        <tr><td>Sodium (Na&#x207A;)</td><td>135–145 mEq/L</td></tr>
+        <tr><td>Potassium (K&#x207A;)</td><td>3.5–5.0 mEq/L</td></tr>
+        <tr><td>Serum Creatinine (SCr)</td><td>0.6–1.2 mg/dL</td></tr>
+        <tr><td>BUN</td><td>7–20 mg/dL</td></tr>
+        <tr><td>Corrected Ca&#xB2;&#x207A;</td><td>8.5–10.5 mg/dL</td></tr>
+        <tr><td>Bicarbonate (HCO&#x2083;&#x207B;)</td><td>22–28 mEq/L</td></tr>
+      </table>
+
+      <h4 style="margin:0 0 8px;">Therapeutic Drug Monitoring (TDM)</h4>
+      <table class="ref-table">
+        <tr><th>Drug</th><th>Target Range</th></tr>
+        <tr><td>Vancomycin (AUC/MIC)</td><td>400–600 (Trough 15–20)</td></tr>
+        <tr><td>Digoxin (HF / AF)</td><td>0.5–0.9 ng/mL</td></tr>
+        <tr><td>Phenytoin (Total / Free)</td><td>10–20 / 1–2 mcg/mL</td></tr>
+        <tr><td>Carbamazepine</td><td>4–12 mcg/mL</td></tr>
+        <tr><td>Lithium (Maintenance)</td><td>0.6–1.0 mEq/L</td></tr>
+        <tr><td>Warfarin INR (AF / Mech)</td><td>2.0–3.0 / 2.5–3.5</td></tr>
+        <tr><td>Theophylline</td><td>5–15 mcg/mL</td></tr>
+      </table>
+
+      <h4 style="margin:0 0 8px;">Essential Pharmacy Formulas</h4>
+      <table class="ref-table">
+        <tr><th>Formula</th><th>Equation</th></tr>
+        <tr><td>Cockcroft-Gault CrCl</td><td>[(140-Age)&#xD7;wt] / (72&#xD7;SCr) (&#xD7;0.85 F)</td></tr>
+        <tr><td>Henderson-Hasselbalch</td><td>pH = pKa + log([A&#x207B;]/[HA])</td></tr>
+        <tr><td>Loading Dose (LD)</td><td>(C_target &#xD7; Vd) / F</td></tr>
+        <tr><td>Maintenance Dose</td><td>(CL &#xD7; C_ss &#xD7; &#x3C4;) / F</td></tr>
+        <tr><td>Half-Life (1st order)</td><td>t&#xBD; = (0.693 &#xD7; Vd) / CL</td></tr>
+        <tr><td>Beer-Lambert Law</td><td>A = &#x3B5; &#xD7; b &#xD7; c</td></tr>
+        <tr><td>Corrected Phenytoin</td><td>C_meas / [(0.2 &#xD7; Alb) + 0.1]</td></tr>
+      </table>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Zero-Server Offline-Ready Question Shards (4,000+ Real Questions) -->
+  <script src="data/pharmacology.js"></script>
+  <script src="data/therapeutics.js"></script>
+  <script src="data/ipp.js"></script>
+  <script src="data/analysis.js"></script>
+  <script src="data/law_ethics.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
