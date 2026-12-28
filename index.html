@@ -27,6 +27,9 @@
         <button class="nav-btn active" data-view="dashboard" onclick="app.navigate('dashboard')">Command Centre</button>
         <button class="nav-btn" data-view="qbank" onclick="app.navigate('qbank')">Question Bank</button>
         <button class="nav-btn" data-view="mocks" onclick="app.navigate('mocks')">Timed Mocks</button>
+        <button class="nav-btn" data-view="coc" onclick="app.navigate('coc')">
+          COC Exams <span id="coc-nav-badge" class="nav-badge" style="background:var(--emerald-soft);color:var(--emerald);">0</span>
+        </button>
         <button class="nav-btn" data-view="clinchers" onclick="app.navigate('clinchers')">Clinchers</button>
         <button class="nav-btn" data-view="mistakes" onclick="app.navigate('mistakes')">
           Mistake Log <span id="mistake-nav-badge" class="nav-badge zero">0</span>
@@ -265,6 +268,57 @@
       <div id="mock-results" style="display:none;"></div>
     </section>
 
+    <!-- 3B. COC & EXIT EXAMS -->
+    <section id="view-coc" class="view-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Ethiopian Pharmacy COC &amp; Exit Exams</h2>
+          <p class="section-sub" id="coc-subtitle">Loading your imported COC, EHPLE &amp; Exit Exam papers...</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-emerald btn-sm" onclick="app.startCocTimedMock()">&#x23F1; Timed Mock from Selected Paper</button>
+          <button class="btn btn-secondary btn-sm" onclick="app.shuffleCocPool()">&#x1F500; Shuffle</button>
+        </div>
+      </div>
+
+      <div class="qbank-toolbar">
+        <div id="coc-category-pills" class="course-pills-row"></div>
+        <div class="filters-controls-row">
+          <select id="coc-exam-select" class="select-control" style="max-width:340px;" aria-label="Select exam paper">
+            <option value="all">All Exam Papers</option>
+          </select>
+          <input id="coc-search" class="input-control search-box" type="search" placeholder="Search COC &amp; Exit Exam questions..." />
+          <select id="coc-status" class="select-control" aria-label="Filter COC status">
+            <option value="all">All Statuses</option>
+            <option value="unseen">Unseen Only</option>
+            <option value="incorrect">Incorrect Only</option>
+            <option value="flagged">Flagged Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="qbank-layout">
+        <div id="coc-stage" class="question-stage"></div>
+
+        <aside class="nav-rail">
+          <h3 class="rail-title">COC Navigator</h3>
+          <p class="rail-sub" id="coc-rail-counter">0 of 0 matching</p>
+          <div class="jump-row">
+            <input id="coc-jump-input" class="input-control" type="number" min="1" placeholder="Jump to #..." />
+            <button class="btn btn-secondary btn-sm" onclick="app.jumpToCocQuestion()">Go</button>
+          </div>
+          <div id="coc-nav-grid" class="nav-grid"></div>
+          <div class="shortcuts-hint">
+            <span><span class="kbd">1-4</span> Answer</span>
+            <span><span class="kbd">N</span> Next</span>
+            <span><span class="kbd">P</span> Prev</span>
+            <span><span class="kbd">F</span> Flag</span>
+            <span><span class="kbd">L</span> Labs</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
     <!-- 4. HIGH-YIELD CLINCHERS -->
     <section id="view-clinchers" class="view-section">
       <div class="section-head">
@@ -376,6 +430,7 @@
   <script src="data/ipp.js"></script>
   <script src="data/analysis.js"></script>
   <script src="data/law_ethics.js"></script>
+  <script src="data/coc_exams.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

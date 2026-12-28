@@ -92,6 +92,7 @@ const STORAGE_KEY = 'reviserx_state_v3';
 class ReviseRxApp {
   constructor() {
     this.questions = [];
+    this.cocQuestions = [];
     this.byId = new Map();
     this.state = this.loadState();
 
@@ -106,6 +107,14 @@ class ReviseRxApp {
     this.struckOptions = {}; // qId -> Set of option indices
     this.stemHighlighted = new Set();
     this.examPendingChoice = {}; // qId -> idx (when in exam mode)
+
+    // COC Exams runtime state
+    this.cocCategory = 'all';
+    this.cocExam = 'all';
+    this.cocStatus = 'all';
+    this.cocSearch = '';
+    this.cocPool = [];
+    this.cocIndex = 0;
 
     // Mock runtime state
     this.mock = null;
@@ -158,10 +167,12 @@ class ReviseRxApp {
   async init() {
     this.applyTheme();
     await this.loadQuestionShards();
+    await this.loadCocShard();
     this.bindEvents();
     this.refreshAllHeaderBadges();
     this.renderDashboard();
     this.buildQBankPool();
+    this.buildCocPool();
     this.renderCurriculum();
   }
 
@@ -204,6 +215,39 @@ class ReviseRxApp {
     this.questions = collected;
   }
 
+  async loadCocShard() {
+    let arr = window.REVISERX_COC;
+    if (!Array.isArray(arr) || !arr.length) {
+      try {
+        const res = await fetch('data/coc_exams.json');
+        if (res.ok) arr = await res.json();
+      } catch {
+        arr = [];
+      }
+    }
+    const collected = [];
+    if (Array.isArray(arr)) {
+      for (const q of arr) {
+        if (!q || !q.stem || !Array.isArray(q.options) || q.options.length < 4) continue;
+        const norm = {
+          id: String(q.id),
+          course: 'therapeutics',
+          exam: q.exam || 'Ethiopian Pharmacy COC Exam',
+          category: q.category || 'COC Exam',
+          topic: q.exam || 'COC Exam',
+          stem: q.stem,
+          options: q.options.slice(0, 4),
+          correct: Number(q.correct) || 0,
+          explanation: q.explanation || `Correct answer: ${q.options[q.correct] || ''}.`,
+          isCoc: true
+        };
+        collected.push(norm);
+        this.byId.set(norm.id, norm);
+      }
+    }
+    this.cocQuestions = collected;
+  }
+
   bindEvents() {
     const searchEl = document.getElementById('qbank-search');
     let debounceTimer = null;
@@ -234,6 +278,30 @@ class ReviseRxApp {
       if (e.key === 'Enter') this.jumpToQuestion();
     });
 
+    // COC Exams filter listeners
+    const cocSearchEl = document.getElementById('coc-search');
+    if (cocSearchEl) {
+      let cocTimer = null;
+      cocSearchEl.addEventListener('input', e => {
+        clearTimeout(cocTimer);
+        cocTimer = setTimeout(() => {
+          this.cocSearch = e.target.value.trim().toLowerCase();
+          this.buildCocPool();
+        }, 180);
+      });
+      document.getElementById('coc-exam-select').addEventListener('change', e => {
+        this.cocExam = e.target.value;
+        this.buildCocPool();
+      });
+      document.getElementById('coc-status').addEventListener('change', e => {
+        this.cocStatus = e.target.value;
+        this.buildCocPool();
+      });
+      document.getElementById('coc-jump-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') this.jumpToCocQuestion();
+      });
+    }
+
     document.addEventListener('keydown', e => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
       const key = e.key.toLowerCase();
@@ -247,16 +315,18 @@ class ReviseRxApp {
         return;
       }
       const qbankActive = document.getElementById('view-qbank').classList.contains('active');
-      if (!qbankActive || !this.qbPool.length) return;
+      const cocActive = document.getElementById('view-coc') && document.getElementById('view-coc').classList.contains('active');
 
-      if (['1', '2', '3', '4'].includes(key)) {
-        this.selectOption(Number(key) - 1);
-      } else if (key === 'n' || e.key === 'ArrowRight') {
-        this.stepQuestion(1);
-      } else if (key === 'p' || e.key === 'ArrowLeft') {
-        this.stepQuestion(-1);
-      } else if (key === 'f') {
-        this.toggleFlag(this.qbPool[this.qbIndex].id);
+      if (qbankActive && this.qbPool.length) {
+        if (['1', '2', '3', '4'].includes(key)) this.selectOption(Number(key) - 1);
+        else if (key === 'n' || e.key === 'ArrowRight') this.stepQuestion(1);
+        else if (key === 'p' || e.key === 'ArrowLeft') this.stepQuestion(-1);
+        else if (key === 'f') this.toggleFlag(this.qbPool[this.qbIndex].id);
+      } else if (cocActive && this.cocPool.length) {
+        if (['1', '2', '3', '4'].includes(key)) this.selectCocOption(Number(key) - 1);
+        else if (key === 'n' || e.key === 'ArrowRight') this.stepCocQuestion(1);
+        else if (key === 'p' || e.key === 'ArrowLeft') this.stepCocQuestion(-1);
+        else if (key === 'f') this.toggleCocFlag(this.cocPool[this.cocIndex].id);
       }
     });
   }
@@ -290,6 +360,11 @@ class ReviseRxApp {
       this.renderQBankCoursePills();
       this.renderQBankQuestion();
       this.renderQBankRail();
+    }
+    if (viewId === 'coc') {
+      this.renderCocCategoryPills();
+      this.renderCocQuestion();
+      this.renderCocRail();
     }
     if (viewId === 'clinchers') this.renderClinchers();
     if (viewId === 'mistakes') this.renderMistakeLog();
@@ -335,6 +410,8 @@ class ReviseRxApp {
     const badge = document.getElementById('mistake-nav-badge');
     badge.textContent = due;
     badge.classList.toggle('zero', due === 0);
+    const cocBadge = document.getElementById('coc-nav-badge');
+    if (cocBadge) cocBadge.textContent = this.cocQuestions.length.toLocaleString();
   }
 
   renderDashboard() {
@@ -1221,6 +1298,311 @@ class ReviseRxApp {
     else this.state.curriculum[key] = true;
     this.saveState();
     this.renderCurriculum();
+  }
+
+  /* ========================================================================
+     COC & Exit Exams Engine (Dedicated Menu)
+     ======================================================================== */
+  renderCocCategoryPills() {
+    const container = document.getElementById('coc-category-pills');
+    if (!container) return;
+    const cats = ['all', 'COC Exam', 'Exit Exam', 'EHPLE / Licensure', 'AAU / Model Exam', 'Topic Practice'];
+    container.innerHTML = cats.map(cat => {
+      const cnt = cat === 'all'
+        ? this.cocQuestions.length
+        : this.cocQuestions.filter(q => q.category === cat).length;
+      if (cat !== 'all' && cnt === 0) return '';
+      const label = cat === 'all' ? 'All Papers' : cat;
+      return `
+        <button class="filter-pill ${this.cocCategory === cat ? 'active' : ''}" onclick="app.setCocCategory('${this.escAttr(cat)}')">
+          ${this.esc(label)} <span class="pill-count">${cnt.toLocaleString()}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  setCocCategory(cat) {
+    this.cocCategory = cat;
+    this.cocExam = 'all';
+    this.buildCocPool();
+    this.renderCocCategoryPills();
+  }
+
+  populateCocExamDropdown() {
+    const sel = document.getElementById('coc-exam-select');
+    if (!sel) return;
+    const base = this.cocCategory === 'all'
+      ? this.cocQuestions
+      : this.cocQuestions.filter(q => q.category === this.cocCategory);
+    const counts = {};
+    for (const q of base) counts[q.exam] = (counts[q.exam] || 0) + 1;
+    const papers = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const sub = document.getElementById('coc-subtitle');
+    if (sub) {
+      const uniquePapers = new Set(this.cocQuestions.map(q => q.exam)).size;
+      sub.textContent = `${this.cocQuestions.length.toLocaleString()} real questions imported from ${uniquePapers} Ethiopian Pharmacy COC, EHPLE & Exit Exam papers`;
+    }
+    sel.innerHTML = `<option value="all">All Exam Papers (${papers.length})</option>` +
+      papers.map(([name, cnt]) =>
+        `<option value="${this.escAttr(name)}" ${this.cocExam === name ? 'selected' : ''}>${this.esc(name)} (${cnt})</option>`
+      ).join('');
+  }
+
+  buildCocPool() {
+    this.populateCocExamDropdown();
+    const s = this.cocSearch;
+    this.cocPool = this.cocQuestions.filter(q => {
+      if (this.cocCategory !== 'all' && q.category !== this.cocCategory) return false;
+      if (this.cocExam !== 'all' && q.exam !== this.cocExam) return false;
+      if (this.cocStatus === 'unseen' && this.state.answers[q.id]) return false;
+      if (this.cocStatus === 'incorrect' && (!this.state.answers[q.id] || this.state.answers[q.id].correct)) return false;
+      if (this.cocStatus === 'flagged' && !this.state.flags[q.id]) return false;
+      if (s) {
+        const hay = (q.stem + ' ' + q.exam + ' ' + q.options.join(' ') + ' ' + q.explanation).toLowerCase();
+        if (!hay.includes(s)) return false;
+      }
+      return true;
+    });
+    this.cocIndex = 0;
+    this.renderCocCategoryPills();
+    this.renderCocQuestion();
+    this.renderCocRail();
+  }
+
+  shuffleCocPool() {
+    for (let i = this.cocPool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [this.cocPool[i], this.cocPool[j]] = [this.cocPool[j], this.cocPool[i]];
+    }
+    this.cocIndex = 0;
+    this.renderCocQuestion();
+    this.renderCocRail();
+    this.toast(`Shuffled ${this.cocPool.length.toLocaleString()} COC exam questions`);
+  }
+
+  renderCocQuestion() {
+    const stage = document.getElementById('coc-stage');
+    if (!stage) return;
+    if (!this.cocPool.length) {
+      stage.innerHTML = `
+        <div class="empty-state">
+          <div style="font-size:34px;margin-bottom:10px;">&#x1F4DD;</div>
+          <h3 style="margin:0 0 6px;color:var(--text-primary);">No matching COC exam questions</h3>
+          <p style="margin:0 0 16px;">Try clearing your search or selecting All Exam Papers.</p>
+          <button class="btn btn-primary btn-sm" onclick="app.setCocCategory('all')">Show All COC Questions</button>
+        </div>
+      `;
+      return;
+    }
+
+    const q = this.cocPool[this.cocIndex];
+    const ans = this.state.answers[q.id];
+    const isFlagged = !!this.state.flags[q.id];
+    const isHighlighted = this.stemHighlighted.has(q.id);
+    const struck = this.struckOptions[q.id] || new Set();
+    const letters = ['A', 'B', 'C', 'D'];
+
+    const optionsHtml = q.options.map((opt, idx) => {
+      let cls = 'option-btn';
+      let badge = letters[idx];
+      if (ans) {
+        if (idx === q.correct) { cls += ' correct'; badge = '&#x2713;'; }
+        else if (idx === ans.chosen) { cls += ' wrong'; badge = '&#x2715;'; }
+      }
+      if (struck.has(idx) && !ans) cls += ' struck';
+      return `
+        <div class="option-row">
+          <button class="${cls}" ${ans ? 'disabled' : ''} onclick="app.selectCocOption(${idx})">
+            <span class="option-letter">${badge}</span>
+            <span class="option-text">${this.esc(opt)}</span>
+          </button>
+          ${!ans ? `<button class="strike-btn" title="Cross out option" onclick="app.toggleCocStrike('${q.id}', ${idx})">&#x2715;</button>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    const expHtml = ans ? `
+      <div class="explanation-box ${ans.correct ? 'is-correct' : 'is-wrong'}">
+        <div class="exp-header">
+          <div class="exp-verdict ${ans.correct ? 'ok' : 'bad'}">
+            ${ans.correct ? '&#x2705; Correct!' : `&#x274C; Incorrect — Correct answer is ${letters[q.correct]}`}
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="tool-chip" onclick="app.addToMistakeLog('${q.id}')">&#x1F501; Queue in Mistake Log</button>
+            <button class="tool-chip" onclick="app.retryCocQuestion('${q.id}')">&#x21BA; Retry</button>
+          </div>
+        </div>
+        <p class="exp-body">${this.esc(q.explanation)}</p>
+        <div class="exp-footer">
+          <span>Paper: <strong>${this.esc(q.exam)}</strong></span>
+          <span>${this.esc(q.category)}</span>
+        </div>
+      </div>
+    ` : '';
+
+    stage.innerHTML = `
+      <div class="q-meta-bar">
+        <div class="q-badges">
+          <span class="tag-badge aau">${this.esc(q.category)}</span>
+          <span class="tag-badge neutral">${this.esc(q.exam)}</span>
+          <span class="tag-badge neutral">Q ${(this.cocIndex + 1).toLocaleString()} / ${this.cocPool.length.toLocaleString()}</span>
+        </div>
+        <div class="q-tools">
+          <button class="tool-chip ${isHighlighted ? 'active' : ''}" onclick="app.toggleCocHighlight('${q.id}')">&#x1F58D;&#xFE0F; Highlight</button>
+          <button class="tool-chip ${isFlagged ? 'active' : ''}" onclick="app.toggleCocFlag('${q.id}')">&#x1F6A9; ${isFlagged ? 'Flagged' : 'Flag'}</button>
+          <button class="tool-chip" onclick="app.openLabDrawer()">&#x1F9EA; Labs</button>
+        </div>
+      </div>
+
+      <p class="q-stem ${isHighlighted ? 'highlighted' : ''}">${this.esc(q.stem)}</p>
+      <div class="options-list">${optionsHtml}</div>
+      ${expHtml}
+
+      <div class="q-nav-footer">
+        <button class="btn btn-secondary" onclick="app.stepCocQuestion(-1)" ${this.cocIndex === 0 ? 'disabled' : ''}>&#x2190; Previous</button>
+        <span style="font-size:13px;color:var(--text-muted);font-weight:600;">
+          ${ans ? 'Press N for next question' : 'Press 1–4 to answer'}
+        </span>
+        <button class="btn btn-primary" onclick="app.stepCocQuestion(1)" ${this.cocIndex >= this.cocPool.length - 1 ? 'disabled' : ''}>Next &#x2192;</button>
+      </div>
+    `;
+  }
+
+  renderCocRail() {
+    const total = this.cocPool.length;
+    const counter = document.getElementById('coc-rail-counter');
+    if (counter) {
+      counter.textContent = total ? `Showing ${(this.cocIndex + 1).toLocaleString()} of ${total.toLocaleString()}` : '0 matching';
+    }
+    const grid = document.getElementById('coc-nav-grid');
+    if (!grid) return;
+    if (!total) { grid.innerHTML = ''; return; }
+
+    const win = 35;
+    let start = Math.max(0, this.cocIndex - Math.floor(win / 2));
+    let end = Math.min(total, start + win);
+    if (end - start < win) start = Math.max(0, end - win);
+
+    let html = '';
+    for (let i = start; i < end; i++) {
+      const q = this.cocPool[i];
+      const ans = this.state.answers[q.id];
+      let cls = 'nav-dot';
+      if (i === this.cocIndex) cls += ' current';
+      else if (ans) cls += ans.correct ? ' ok' : ' bad';
+      if (this.state.flags[q.id]) cls += ' flagged';
+      html += `<button class="${cls}" onclick="app.goToCocIndex(${i})">${i + 1}</button>`;
+    }
+    grid.innerHTML = html;
+  }
+
+  selectCocOption(idx) {
+    const q = this.cocPool[this.cocIndex];
+    if (!q || this.state.answers[q.id]) return;
+    const isOk = idx === q.correct;
+    this.state.answers[q.id] = { chosen: idx, correct: isOk, ts: Date.now() };
+    const today = this.todayKey();
+    this.state.dailyLog[today] = (this.state.dailyLog[today] || 0) + 1;
+    if (isOk) {
+      this.state.streak++;
+      if (this.state.streak > this.state.bestStreak) this.state.bestStreak = this.state.streak;
+      if (this.state.streak > 0 && this.state.streak % 5 === 0) {
+        this.fireConfetti();
+        this.toast(`🔥 ${this.state.streak} in a row!`);
+      }
+    } else {
+      this.state.streak = 0;
+      this.enqueueMistake(q.id);
+    }
+    this.saveState();
+    this.refreshAllHeaderBadges();
+    this.renderCocQuestion();
+    this.renderCocRail();
+  }
+
+  retryCocQuestion(qId) {
+    delete this.state.answers[qId];
+    this.saveState();
+    this.renderCocQuestion();
+    this.renderCocRail();
+  }
+  toggleCocStrike(qId, idx) {
+    if (!this.struckOptions[qId]) this.struckOptions[qId] = new Set();
+    if (this.struckOptions[qId].has(idx)) this.struckOptions[qId].delete(idx);
+    else this.struckOptions[qId].add(idx);
+    this.renderCocQuestion();
+  }
+  toggleCocHighlight(qId) {
+    if (this.stemHighlighted.has(qId)) this.stemHighlighted.delete(qId);
+    else this.stemHighlighted.add(qId);
+    this.renderCocQuestion();
+  }
+  toggleCocFlag(qId) {
+    if (this.state.flags[qId]) delete this.state.flags[qId];
+    else this.state.flags[qId] = true;
+    this.saveState();
+    this.renderCocQuestion();
+    this.renderCocRail();
+  }
+  stepCocQuestion(delta) {
+    const next = this.cocIndex + delta;
+    if (next >= 0 && next < this.cocPool.length) {
+      this.cocIndex = next;
+      this.renderCocQuestion();
+      this.renderCocRail();
+    }
+  }
+  goToCocIndex(i) {
+    if (i >= 0 && i < this.cocPool.length) {
+      this.cocIndex = i;
+      this.renderCocQuestion();
+      this.renderCocRail();
+    }
+  }
+  jumpToCocQuestion() {
+    const val = parseInt(document.getElementById('coc-jump-input').value, 10);
+    if (!isNaN(val) && val >= 1 && val <= this.cocPool.length) {
+      this.goToCocIndex(val - 1);
+      document.getElementById('coc-jump-input').value = '';
+    }
+  }
+
+  startCocTimedMock() {
+    if (!this.cocPool.length) {
+      this.toast('No COC questions in current filter');
+      return;
+    }
+    const pool = [...this.cocPool];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const picked = pool.slice(0, Math.min(100, pool.length));
+    this.mock = {
+      items: picked,
+      index: 0,
+      responses: {},
+      flags: new Set(),
+      secondsLeft: picked.length * 60,
+      totalSeconds: picked.length * 60
+    };
+    this.navigate('mocks');
+    document.getElementById('mock-lobby').style.display = 'none';
+    document.getElementById('mock-results').style.display = 'none';
+    document.getElementById('mock-runner').style.display = 'block';
+    clearInterval(this.mockTimer);
+    this.mockTimer = setInterval(() => {
+      if (!this.mock) return;
+      this.mock.secondsLeft--;
+      const tEl = document.getElementById('mock-timer-readout');
+      if (tEl) {
+        tEl.textContent = this.formatTime(this.mock.secondsLeft);
+        tEl.classList.toggle('urgent', this.mock.secondsLeft < 180);
+      }
+      if (this.mock.secondsLeft <= 0) this.finishMock();
+    }, 1000);
+    this.renderMockRunner();
+    this.toast(`Started ${picked.length}Q Timed COC Mock!`);
   }
 
   /* ========================================================================
