@@ -6,12 +6,12 @@
   <title>ReviseRx — Clinical Pharmacy Revision Studio (AAU + Global)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230f766e%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23111827%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23bg%29%22%2F%3E%0A%20%20%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22%232dd4bf%22%20stroke-opacity%3D%220.45%22%20stroke-width%3D%221.5%22%2F%3E%0A%20%20%3Ctext%20x%3D%2232%22%20y%3D%2243%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2C%20%27Times%20New%20Roman%27%2C%20serif%22%20font-weight%3D%22700%22%20font-size%3D%2231%22%20fill%3D%22%23ffffff%22%20letter-spacing%3D%22-1%22%3ERx%3C%2Ftext%3E%0A%3C%2Fsvg%3E" />
   <link rel="shortcut icon" href="favicon.svg" />
   <meta name="theme-color" content="#0d9488" />
-  <link rel="stylesheet" href="css/styles.css?v=9.1" />
+  <link rel="stylesheet" href="css/styles.css?v=9.2" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -135,12 +135,13 @@
           <span class="kbd">L</span>
         </button>
 
-        <div class="sidebar-theme-strip" role="group" aria-label="Quick Theme Switcher">
-          <button class="theme-dot-btn" data-theme-pick="light" onclick="app.setTheme('light')" title="Paper Light"></button>
-          <button class="theme-dot-btn" data-theme-pick="sepia" onclick="app.setTheme('sepia')" title="Reading Sepia"></button>
-          <button class="theme-dot-btn" data-theme-pick="dark" onclick="app.setTheme('dark')" title="Night Ward Dark"></button>
-          <button class="theme-dot-btn" data-theme-pick="amoled" onclick="app.setTheme('amoled')" title="AMOLED Midnight"></button>
-        </div>
+        <button class="nav-btn nav-btn-themes" data-tooltip="24 Studio Themes" onclick="app.openThemeModal()">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <span class="nav-text">Studio Themes</span>
+          </span>
+          <span class="nav-badge theme-badge-24">24</span>
+        </button>
 
         <div class="sidebar-meta-pill">
           <span class="meta-pill-stream">AAU Clinical Stream</span>
@@ -211,127 +212,10 @@
             <span class="icon-btn-label">Labs</span>
           </button>
 
-          <div class="theme-menu-wrap">
-            <button class="icon-btn" id="theme-toggle-btn" onclick="app.toggleThemeMenu(event)" title="Switch Studio Theme">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>
-            </button>
-            <div id="theme-popover" class="theme-popover theme-gallery-popover" role="menu" aria-label="Choose from 24 studio themes">
-              <div class="theme-gallery-head">
-                <span class="theme-popover-title">Studio Themes</span>
-                <span class="theme-count-pill">24 Themes</span>
-              </div>
-              <div class="theme-gallery-scroll">
-                <div class="theme-group-heading">Editorial Light</div>
-                <div class="theme-grid-2col">
-                  <button class="theme-option" data-theme-opt="light" onclick="app.setTheme('light')" title="Paper Light — Warm archival editorial"><span class="theme-swatch" style="background:linear-gradient(135deg,#ffffff 52%,#f7f5f0 52%);border-color:#0d9488;box-shadow:inset -5px -5px 0 #0d9488;"></span><span class="theme-opt-info"><strong>Paper Light</strong><small>Warm archival editorial</small></span></button>
-                  <button class="theme-option" data-theme-opt="sepia" onclick="app.setTheme('sepia')" title="Reading Sepia — Low-glare warm study"><span class="theme-swatch" style="background:linear-gradient(135deg,#faf4e8 52%,#f3ead8 52%);border-color:#0f766e;box-shadow:inset -5px -5px 0 #0f766e;"></span><span class="theme-opt-info"><strong>Reading Sepia</strong><small>Low-glare warm study</small></span></button>
-                  <button class="theme-option" data-theme-opt="alabaster" onclick="app.setTheme('alabaster')" title="Alabaster Minimal — Crisp gallery white"><span class="theme-swatch" style="background:linear-gradient(135deg,#ffffff 52%,#f9fafb 52%);border-color:#2563eb;box-shadow:inset -5px -5px 0 #2563eb;"></span><span class="theme-opt-info"><strong>Alabaster Minimal</strong><small>Crisp gallery white</small></span></button>
-                  <button class="theme-option" data-theme-opt="sage" onclick="app.setTheme('sage')" title="Botanical Sage — Calm herbal studio"><span class="theme-swatch" style="background:linear-gradient(135deg,#f8fbf8 52%,#eef3ee 52%);border-color:#15803d;box-shadow:inset -5px -5px 0 #15803d;"></span><span class="theme-opt-info"><strong>Botanical Sage</strong><small>Calm herbal studio</small></span></button>
-                  <button class="theme-option" data-theme-opt="azure" onclick="app.setTheme('azure')" title="Clinical Azure — Bright hospital daylight"><span class="theme-swatch" style="background:linear-gradient(135deg,#f9fcff 52%,#eff5fb 52%);border-color:#0284c7;box-shadow:inset -5px -5px 0 #0284c7;"></span><span class="theme-opt-info"><strong>Clinical Azure</strong><small>Bright hospital daylight</small></span></button>
-                  <button class="theme-option" data-theme-opt="rose" onclick="app.setTheme('rose')" title="Rose Quartz — Soft blush editorial"><span class="theme-swatch" style="background:linear-gradient(135deg,#fffafb 52%,#faf1f3 52%);border-color:#be123c;box-shadow:inset -5px -5px 0 #be123c;"></span><span class="theme-opt-info"><strong>Rose Quartz</strong><small>Soft blush editorial</small></span></button>
-                  <button class="theme-option" data-theme-opt="parchment" onclick="app.setTheme('parchment')" title="Parchment Classic — Antique medical journal"><span class="theme-swatch" style="background:linear-gradient(135deg,#f8f0df 52%,#efe5cf 52%);border-color:#b45309;box-shadow:inset -5px -5px 0 #b45309;"></span><span class="theme-opt-info"><strong>Parchment Classic</strong><small>Antique medical journal</small></span></button>
-                  <button class="theme-option" data-theme-opt="matcha" onclick="app.setTheme('matcha')" title="Matcha Studio — Soft ceremonial green"><span class="theme-swatch" style="background:linear-gradient(135deg,#f7faf1 52%,#edf2e4 52%);border-color:#4d7c0f;box-shadow:inset -5px -5px 0 #4d7c0f;"></span><span class="theme-opt-info"><strong>Matcha Studio</strong><small>Soft ceremonial green</small></span></button>
-                  <button class="theme-option" data-theme-opt="espresso" onclick="app.setTheme('espresso')" title="Espresso Cream — Latte & roasted ink"><span class="theme-swatch" style="background:linear-gradient(135deg,#fbf8f5 52%,#f2ece6 52%);border-color:#9a3412;box-shadow:inset -5px -5px 0 #9a3412;"></span><span class="theme-opt-info"><strong>Espresso Cream</strong><small>Latte & roasted ink</small></span></button>
-                  <button class="theme-option" data-theme-opt="apricot" onclick="app.setTheme('apricot')" title="Apricot Dawn — Warm sunrise paper"><span class="theme-swatch" style="background:linear-gradient(135deg,#fffaf5 52%,#fbf1e8 52%);border-color:#c2410c;box-shadow:inset -5px -5px 0 #c2410c;"></span><span class="theme-opt-info"><strong>Apricot Dawn</strong><small>Warm sunrise paper</small></span></button>
-                  <button class="theme-option" data-theme-opt="lavender" onclick="app.setTheme('lavender')" title="Lavender Mist — Calm violet paper"><span class="theme-swatch" style="background:linear-gradient(135deg,#faf8ff 52%,#f3f0fa 52%);border-color:#7c3aed;box-shadow:inset -5px -5px 0 #7c3aed;"></span><span class="theme-opt-info"><strong>Lavender Mist</strong><small>Calm violet paper</small></span></button>
-                  <button class="theme-option" data-theme-opt="nordic" onclick="app.setTheme('nordic')" title="Nordic Frost — Cool Scandinavian slate"><span class="theme-swatch" style="background:linear-gradient(135deg,#f8fafc 52%,#edf1f5 52%);border-color:#0f766e;box-shadow:inset -5px -5px 0 #0f766e;"></span><span class="theme-opt-info"><strong>Nordic Frost</strong><small>Cool Scandinavian slate</small></span></button>
-                  <button class="theme-option" data-theme-opt="dark" onclick="app.setTheme('dark')" title="Night Ward — Deep clinical slate"><span class="theme-swatch" style="background:linear-gradient(135deg,#161d27 52%,#0d1117 52%);border-color:#2dd4bf;box-shadow:inset -5px -5px 0 #2dd4bf;"></span><span class="theme-opt-info"><strong>Night Ward</strong><small>Deep clinical slate</small></span></button>
-                  <button class="theme-option" data-theme-opt="amoled" onclick="app.setTheme('amoled')" title="AMOLED Focus — Pure obsidian contrast"><span class="theme-swatch" style="background:linear-gradient(135deg,#0b0e14 52%,#000000 52%);border-color:#2dd4bf;box-shadow:inset -5px -5px 0 #2dd4bf;"></span><span class="theme-opt-info"><strong>AMOLED Focus</strong><small>Pure obsidian contrast</small></span></button>
-                  <button class="theme-option" data-theme-opt="midnight" onclick="app.setTheme('midnight')" title="Midnight Teal — Deep surgical ocean"><span class="theme-swatch" style="background:linear-gradient(135deg,#0e242b 52%,#061317 52%);border-color:#2dd4bf;box-shadow:inset -5px -5px 0 #2dd4bf;"></span><span class="theme-opt-info"><strong>Midnight Teal</strong><small>Deep surgical ocean</small></span></button>
-                  <button class="theme-option" data-theme-opt="indigo" onclick="app.setTheme('indigo')" title="Obsidian Indigo — Deep academic navy"><span class="theme-swatch" style="background:linear-gradient(135deg,#161c36 52%,#0b0e1c 52%);border-color:#818cf8;box-shadow:inset -5px -5px 0 #818cf8;"></span><span class="theme-opt-info"><strong>Obsidian Indigo</strong><small>Deep academic navy</small></span></button>
-                  <button class="theme-option" data-theme-opt="forest" onclick="app.setTheme('forest')" title="Forest Canopy — Deep evergreen study"><span class="theme-swatch" style="background:linear-gradient(135deg,#13261d 52%,#09140f 52%);border-color:#34d399;box-shadow:inset -5px -5px 0 #34d399;"></span><span class="theme-opt-info"><strong>Forest Canopy</strong><small>Deep evergreen study</small></span></button>
-                  <button class="theme-option" data-theme-opt="burgundy" onclick="app.setTheme('burgundy')" title="Burgundy Study — Warm wine library"><span class="theme-swatch" style="background:linear-gradient(135deg,#29141c 52%,#160a0e 52%);border-color:#fb7185;box-shadow:inset -5px -5px 0 #fb7185;"></span><span class="theme-opt-info"><strong>Burgundy Study</strong><small>Warm wine library</small></span></button>
-                  <button class="theme-option" data-theme-opt="nord" onclick="app.setTheme('nord')" title="Nord Aurora — Arctic blue-grey palette"><span class="theme-swatch" style="background:linear-gradient(135deg,#2e3440 52%,#242933 52%);border-color:#88c0d0;box-shadow:inset -5px -5px 0 #88c0d0;"></span><span class="theme-opt-info"><strong>Nord Aurora</strong><small>Arctic blue-grey palette</small></span></button>
-                  <button class="theme-option" data-theme-opt="tokyo" onclick="app.setTheme('tokyo')" title="Tokyo Night — Electric midnight indigo"><span class="theme-swatch" style="background:linear-gradient(135deg,#1f2335 52%,#16161e 52%);border-color:#7aa2f7;box-shadow:inset -5px -5px 0 #7aa2f7;"></span><span class="theme-opt-info"><strong>Tokyo Night</strong><small>Electric midnight indigo</small></span></button>
-                  <button class="theme-option" data-theme-opt="dracula" onclick="app.setTheme('dracula')" title="Dracula Clinical — Crisp violet & cyan"><span class="theme-swatch" style="background:linear-gradient(135deg,#282a36 52%,#1e1f29 52%);border-color:#bd93f9;box-shadow:inset -5px -5px 0 #bd93f9;"></span><span class="theme-opt-info"><strong>Dracula Clinical</strong><small>Crisp violet & cyan</small></span></button>
-                  <button class="theme-option" data-theme-opt="gruvbox" onclick="app.setTheme('gruvbox')" title="Gruvbox Warm — Retro amber dark mode"><span class="theme-swatch" style="background:linear-gradient(135deg,#282828 52%,#1d2021 52%);border-color:#fabd2f;box-shadow:inset -5px -5px 0 #fabd2f;"></span><span class="theme-opt-info"><strong>Gruvbox Warm</strong><small>Retro amber dark mode</small></span></button>
-                  <button class="theme-option" data-theme-opt="catppuccin" onclick="app.setTheme('catppuccin')" title="Catppuccin Mocha — Pastel velvet dark"><span class="theme-swatch" style="background:linear-gradient(135deg,#242436 52%,#181825 52%);border-color:#94e2d5;box-shadow:inset -5px -5px 0 #94e2d5;"></span><span class="theme-opt-info"><strong>Catppuccin Mocha</strong><small>Pastel velvet dark</small></span></button>
-                  <button class="theme-option" data-theme-opt="solarized" onclick="app.setTheme('solarized')" title="Solarized Dark — Precision teal terminal"><span class="theme-swatch" style="background:linear-gradient(135deg,#073642 52%,#00212b 52%);border-color:#2aa198;box-shadow:inset -5px -5px 0 #2aa198;"></span><span class="theme-opt-info"><strong>Solarized Dark</strong><small>Precision teal terminal</small></span></button>
-                </div>
-                <div class="theme-group-heading">Warm & Literary</div>
-                <div class="theme-grid-2col">
-                  <button class="theme-option" data-theme-opt="light" onclick="app.setTheme('light')" title="Paper Light — Warm archival editorial"><span class="theme-swatch" style="background:linear-gradient(135deg,#ffffff 52%,#f7f5f0 52%);border-color:#0d9488;box-shadow:inset -5px -5px 0 #0d9488;"></span><span class="theme-opt-info"><strong>Paper Light</strong><small>Warm archival editorial</small></span></button>
-                  <button class="theme-option" data-theme-opt="sepia" onclick="app.setTheme('sepia')" title="Reading Sepia — Low-glare warm study"><span class="theme-swatch" style="background:linear-gradient(135deg,#faf4e8 52%,#f3ead8 52%);border-color:#0f766e;box-shadow:inset -5px -5px 0 #0f766e;"></span><span class="theme-opt-info"><strong>Reading Sepia</strong><small>Low-glare warm study</small></span></button>
-                  <button class="theme-option" data-theme-opt="alabaster" onclick="app.setTheme('alabaster')" title="Alabaster Minimal — Crisp gallery white"><span class="theme-swatch" style="background:linear-gradient(135deg,#ffffff 52%,#f9fafb 52%);border-color:#2563eb;box-shadow:inset -5px -5px 0 #2563eb;"></span><span class="theme-opt-info"><strong>Alabaster Minimal</strong><small>Crisp gallery white</small></span></button>
-                  <button class="theme-option" data-theme-opt="sage" onclick="app.setTheme('sage')" title="Botanical Sage — Calm herbal studio"><span class="theme-swatch" style="background:linear-gradient(135deg,#f8fbf8 52%,#eef3ee 52%);border-color:#15803d;box-shadow:inset -5px -5px 0 #15803d;"></span><span class="theme-opt-info"><strong>Botanical Sage</strong><small>Calm herbal studio</small></span></button>
-                  <button class="theme-option" data-theme-opt="azure" onclick="app.setTheme('azure')" title="Clinical Azure — Bright hospital daylight"><span class="theme-swatch" style="background:linear-gradient(135deg,#f9fcff 52%,#eff5fb 52%);border-color:#0284c7;box-shadow:inset -5px -5px 0 #0284c7;"></span><span class="theme-opt-info"><strong>Clinical Azure</strong><small>Bright hospital daylight</small></span></button>
-                  <button class="theme-option" data-theme-opt="rose" onclick="app.setTheme('rose')" title="Rose Quartz — Soft blush editorial"><span class="theme-swatch" style="background:linear-gradient(135deg,#fffafb 52%,#faf1f3 52%);border-color:#be123c;box-shadow:inset -5px -5px 0 #be123c;"></span><span class="theme-opt-info"><strong>Rose Quartz</strong><small>Soft blush editorial</small></span></button>
-                  <button class="theme-option" data-theme-opt="parchment" onclick="app.setTheme('parchment')" title="Parchment Classic — Antique medical journal"><span class="theme-swatch" style="background:linear-gradient(135deg,#f8f0df 52%,#efe5cf 52%);border-color:#b45309;box-shadow:inset -5px -5px 0 #b45309;"></span><span class="theme-opt-info"><strong>Parchment Classic</strong><small>Antique medical journal</small></span></button>
-                  <button class="theme-option" data-theme-opt="matcha" onclick="app.setTheme('matcha')" title="Matcha Studio — Soft ceremonial green"><span class="theme-swatch" style="background:linear-gradient(135deg,#f7faf1 52%,#edf2e4 52%);border-color:#4d7c0f;box-shadow:inset -5px -5px 0 #4d7c0f;"></span><span class="theme-opt-info"><strong>Matcha Studio</strong><small>Soft ceremonial green</small></span></button>
-                  <button class="theme-option" data-theme-opt="espresso" onclick="app.setTheme('espresso')" title="Espresso Cream — Latte & roasted ink"><span class="theme-swatch" style="background:linear-gradient(135deg,#fbf8f5 52%,#f2ece6 52%);border-color:#9a3412;box-shadow:inset -5px -5px 0 #9a3412;"></span><span class="theme-opt-info"><strong>Espresso Cream</strong><small>Latte & roasted ink</small></span></button>
-                  <button class="theme-option" data-theme-opt="apricot" onclick="app.setTheme('apricot')" title="Apricot Dawn — Warm sunrise paper"><span class="theme-swatch" style="background:linear-gradient(135deg,#fffaf5 52%,#fbf1e8 52%);border-color:#c2410c;box-shadow:inset -5px -5px 0 #c2410c;"></span><span class="theme-opt-info"><strong>Apricot Dawn</strong><small>Warm sunrise paper</small></span></button>
-                  <button class="theme-option" data-theme-opt="lavender" onclick="app.setTheme('lavender')" title="Lavender Mist — Calm violet paper"><span class="theme-swatch" style="background:linear-gradient(135deg,#faf8ff 52%,#f3f0fa 52%);border-color:#7c3aed;box-shadow:inset -5px -5px 0 #7c3aed;"></span><span class="theme-opt-info"><strong>Lavender Mist</strong><small>Calm violet paper</small></span></button>
-                  <button class="theme-option" data-theme-opt="nordic" onclick="app.setTheme('nordic')" title="Nordic Frost — Cool Scandinavian slate"><span class="theme-swatch" style="background:linear-gradient(135deg,#f8fafc 52%,#edf1f5 52%);border-color:#0f766e;box-shadow:inset -5px -5px 0 #0f766e;"></span><span class="theme-opt-info"><strong>Nordic Frost</strong><small>Cool Scandinavian slate</small></span></button>
-                  <button class="theme-option" data-theme-opt="dark" onclick="app.setTheme('dark')" title="Night Ward — Deep clinical slate"><span class="theme-swatch" style="background:linear-gradient(135deg,#161d27 52%,#0d1117 52%);border-color:#2dd4bf;box-shadow:inset -5px -5px 0 #2dd4bf;"></span><span class="theme-opt-info"><strong>Night Ward</strong><small>Deep clinical slate</small></span></button>
-                  <button class="theme-option" data-theme-opt="amoled" onclick="app.setTheme('amoled')" title="AMOLED Focus — Pure obsidian contrast"><span class="theme-swatch" style="background:linear-gradient(135deg,#0b0e14 52%,#000000 52%);border-color:#2dd4bf;box-shadow:inset -5px -5px 0 #2dd4bf;"></span><span class="theme-opt-info"><strong>AMOLED Focus</strong><small>Pure obsidian contrast</small></span></button>
-                  <button class="theme-option" data-theme-opt="midnight" onclick="app.setTheme('midnight')" title="Midnight Teal — Deep surgical ocean"><span class="theme-swatch" style="background:linear-gradient(135deg,#0e242b 52%,#061317 52%);border-color:#2dd4bf;box-shadow:inset -5px -5px 0 #2dd4bf;"></span><span class="theme-opt-info"><strong>Midnight Teal</strong><small>Deep surgical ocean</small></span></button>
-                  <button class="theme-option" data-theme-opt="indigo" onclick="app.setTheme('indigo')" title="Obsidian Indigo — Deep academic navy"><span class="theme-swatch" style="background:linear-gradient(135deg,#161c36 52%,#0b0e1c 52%);border-color:#818cf8;box-shadow:inset -5px -5px 0 #818cf8;"></span><span class="theme-opt-info"><strong>Obsidian Indigo</strong><small>Deep academic navy</small></span></button>
-                  <button class="theme-option" data-theme-opt="forest" onclick="app.setTheme('forest')" title="Forest Canopy — Deep evergreen study"><span class="theme-swatch" style="background:linear-gradient(135deg,#13261d 52%,#09140f 52%);border-color:#34d399;box-shadow:inset -5px -5px 0 #34d399;"></span><span class="theme-opt-info"><strong>Forest Canopy</strong><small>Deep evergreen study</small></span></button>
-                  <button class="theme-option" data-theme-opt="burgundy" onclick="app.setTheme('burgundy')" title="Burgundy Study — Warm wine library"><span class="theme-swatch" style="background:linear-gradient(135deg,#29141c 52%,#160a0e 52%);border-color:#fb7185;box-shadow:inset -5px -5px 0 #fb7185;"></span><span class="theme-opt-info"><strong>Burgundy Study</strong><small>Warm wine library</small></span></button>
-                  <button class="theme-option" data-theme-opt="nord" onclick="app.setTheme('nord')" title="Nord Aurora — Arctic blue-grey palette"><span class="theme-swatch" style="background:linear-gradient(135deg,#2e3440 52%,#242933 52%);border-color:#88c0d0;box-shadow:inset -5px -5px 0 #88c0d0;"></span><span class="theme-opt-info"><strong>Nord Aurora</strong><small>Arctic blue-grey palette</small></span></button>
-                  <button class="theme-option" data-theme-opt="tokyo" onclick="app.setTheme('tokyo')" title="Tokyo Night — Electric midnight indigo"><span class="theme-swatch" style="background:linear-gradient(135deg,#1f2335 52%,#16161e 52%);border-color:#7aa2f7;box-shadow:inset -5px -5px 0 #7aa2f7;"></span><span class="theme-opt-info"><strong>Tokyo Night</strong><small>Electric midnight indigo</small></span></button>
-                  <button class="theme-option" data-theme-opt="dracula" onclick="app.setTheme('dracula')" title="Dracula Clinical — Crisp violet & cyan"><span class="theme-swatch" style="background:linear-gradient(135deg,#282a36 52%,#1e1f29 52%);border-color:#bd93f9;box-shadow:inset -5px -5px 0 #bd93f9;"></span><span class="theme-opt-info"><strong>Dracula Clinical</strong><small>Crisp violet & cyan</small></span></button>
-                  <button class="theme-option" data-theme-opt="gruvbox" onclick="app.setTheme('gruvbox')" title="Gruvbox Warm — Retro amber dark mode"><span class="theme-swatch" style="background:linear-gradient(135deg,#282828 52%,#1d2021 52%);border-color:#fabd2f;box-shadow:inset -5px -5px 0 #fabd2f;"></span><span class="theme-opt-info"><strong>Gruvbox Warm</strong><small>Retro amber dark mode</small></span></button>
-                  <button class="theme-option" data-theme-opt="catppuccin" onclick="app.setTheme('catppuccin')" title="Catppuccin Mocha — Pastel velvet dark"><span class="theme-swatch" style="background:linear-gradient(135deg,#242436 52%,#181825 52%);border-color:#94e2d5;box-shadow:inset -5px -5px 0 #94e2d5;"></span><span class="theme-opt-info"><strong>Catppuccin Mocha</strong><small>Pastel velvet dark</small></span></button>
-                  <button class="theme-option" data-theme-opt="solarized" onclick="app.setTheme('solarized')" title="Solarized Dark — Precision teal terminal"><span class="theme-swatch" style="background:linear-gradient(135deg,#073642 52%,#00212b 52%);border-color:#2aa198;box-shadow:inset -5px -5px 0 #2aa198;"></span><span class="theme-opt-info"><strong>Solarized Dark</strong><small>Precision teal terminal</small></span></button>
-                </div>
-                <div class="theme-group-heading">Clinical Dark</div>
-                <div class="theme-grid-2col">
-                  <button class="theme-option" data-theme-opt="light" onclick="app.setTheme('light')" title="Paper Light — Warm archival editorial"><span class="theme-swatch" style="background:linear-gradient(135deg,#ffffff 52%,#f7f5f0 52%);border-color:#0d9488;box-shadow:inset -5px -5px 0 #0d9488;"></span><span class="theme-opt-info"><strong>Paper Light</strong><small>Warm archival editorial</small></span></button>
-                  <button class="theme-option" data-theme-opt="sepia" onclick="app.setTheme('sepia')" title="Reading Sepia — Low-glare warm study"><span class="theme-swatch" style="background:linear-gradient(135deg,#faf4e8 52%,#f3ead8 52%);border-color:#0f766e;box-shadow:inset -5px -5px 0 #0f766e;"></span><span class="theme-opt-info"><strong>Reading Sepia</strong><small>Low-glare warm study</small></span></button>
-                  <button class="theme-option" data-theme-opt="alabaster" onclick="app.setTheme('alabaster')" title="Alabaster Minimal — Crisp gallery white"><span class="theme-swatch" style="background:linear-gradient(135deg,#ffffff 52%,#f9fafb 52%);border-color:#2563eb;box-shadow:inset -5px -5px 0 #2563eb;"></span><span class="theme-opt-info"><strong>Alabaster Minimal</strong><small>Crisp gallery white</small></span></button>
-                  <button class="theme-option" data-theme-opt="sage" onclick="app.setTheme('sage')" title="Botanical Sage — Calm herbal studio"><span class="theme-swatch" style="background:linear-gradient(135deg,#f8fbf8 52%,#eef3ee 52%);border-color:#15803d;box-shadow:inset -5px -5px 0 #15803d;"></span><span class="theme-opt-info"><strong>Botanical Sage</strong><small>Calm herbal studio</small></span></button>
-                  <button class="theme-option" data-theme-opt="azure" onclick="app.setTheme('azure')" title="Clinical Azure — Bright hospital daylight"><span class="theme-swatch" style="background:linear-gradient(135deg,#f9fcff 52%,#eff5fb 52%);border-color:#0284c7;box-shadow:inset -5px -5px 0 #0284c7;"></span><span class="theme-opt-info"><strong>Clinical Azure</strong><small>Bright hospital daylight</small></span></button>
-                  <button class="theme-option" data-theme-opt="rose" onclick="app.setTheme('rose')" title="Rose Quartz — Soft blush editorial"><span class="theme-swatch" style="background:linear-gradient(135deg,#fffafb 52%,#faf1f3 52%);border-color:#be123c;box-shadow:inset -5px -5px 0 #be123c;"></span><span class="theme-opt-info"><strong>Rose Quartz</strong><small>Soft blush editorial</small></span></button>
-                  <button class="theme-option" data-theme-opt="parchment" onclick="app.setTheme('parchment')" title="Parchment Classic — Antique medical journal"><span class="theme-swatch" style="background:linear-gradient(135deg,#f8f0df 52%,#efe5cf 52%);border-color:#b45309;box-shadow:inset -5px -5px 0 #b45309;"></span><span class="theme-opt-info"><strong>Parchment Classic</strong><small>Antique medical journal</small></span></button>
-                  <button class="theme-option" data-theme-opt="matcha" onclick="app.setTheme('matcha')" title="Matcha Studio — Soft ceremonial green"><span class="theme-swatch" style="background:linear-gradient(135deg,#f7faf1 52%,#edf2e4 52%);border-color:#4d7c0f;box-shadow:inset -5px -5px 0 #4d7c0f;"></span><span class="theme-opt-info"><strong>Matcha Studio</strong><small>Soft ceremonial green</small></span></button>
-                  <button class="theme-option" data-theme-opt="espresso" onclick="app.setTheme('espresso')" title="Espresso Cream — Latte & roasted ink"><span class="theme-swatch" style="background:linear-gradient(135deg,#fbf8f5 52%,#f2ece6 52%);border-color:#9a3412;box-shadow:inset -5px -5px 0 #9a3412;"></span><span class="theme-opt-info"><strong>Espresso Cream</strong><small>Latte & roasted ink</small></span></button>
-                  <button class="theme-option" data-theme-opt="apricot" onclick="app.setTheme('apricot')" title="Apricot Dawn — Warm sunrise paper"><span class="theme-swatch" style="background:linear-gradient(135deg,#fffaf5 52%,#fbf1e8 52%);border-color:#c2410c;box-shadow:inset -5px -5px 0 #c2410c;"></span><span class="theme-opt-info"><strong>Apricot Dawn</strong><small>Warm sunrise paper</small></span></button>
-                  <button class="theme-option" data-theme-opt="lavender" onclick="app.setTheme('lavender')" title="Lavender Mist — Calm violet paper"><span class="theme-swatch" style="background:linear-gradient(135deg,#faf8ff 52%,#f3f0fa 52%);border-color:#7c3aed;box-shadow:inset -5px -5px 0 #7c3aed;"></span><span class="theme-opt-info"><strong>Lavender Mist</strong><small>Calm violet paper</small></span></button>
-                  <button class="theme-option" data-theme-opt="nordic" onclick="app.setTheme('nordic')" title="Nordic Frost — Cool Scandinavian slate"><span class="theme-swatch" style="background:linear-gradient(135deg,#f8fafc 52%,#edf1f5 52%);border-color:#0f766e;box-shadow:inset -5px -5px 0 #0f766e;"></span><span class="theme-opt-info"><strong>Nordic Frost</strong><small>Cool Scandinavian slate</small></span></button>
-                  <button class="theme-option" data-theme-opt="dark" onclick="app.setTheme('dark')" title="Night Ward — Deep clinical slate"><span class="theme-swatch" style="background:linear-gradient(135deg,#161d27 52%,#0d1117 52%);border-color:#2dd4bf;box-shadow:inset -5px -5px 0 #2dd4bf;"></span><span class="theme-opt-info"><strong>Night Ward</strong><small>Deep clinical slate</small></span></button>
-                  <button class="theme-option" data-theme-opt="amoled" onclick="app.setTheme('amoled')" title="AMOLED Focus — Pure obsidian contrast"><span class="theme-swatch" style="background:linear-gradient(135deg,#0b0e14 52%,#000000 52%);border-color:#2dd4bf;box-shadow:inset -5px -5px 0 #2dd4bf;"></span><span class="theme-opt-info"><strong>AMOLED Focus</strong><small>Pure obsidian contrast</small></span></button>
-                  <button class="theme-option" data-theme-opt="midnight" onclick="app.setTheme('midnight')" title="Midnight Teal — Deep surgical ocean"><span class="theme-swatch" style="background:linear-gradient(135deg,#0e242b 52%,#061317 52%);border-color:#2dd4bf;box-shadow:inset -5px -5px 0 #2dd4bf;"></span><span class="theme-opt-info"><strong>Midnight Teal</strong><small>Deep surgical ocean</small></span></button>
-                  <button class="theme-option" data-theme-opt="indigo" onclick="app.setTheme('indigo')" title="Obsidian Indigo — Deep academic navy"><span class="theme-swatch" style="background:linear-gradient(135deg,#161c36 52%,#0b0e1c 52%);border-color:#818cf8;box-shadow:inset -5px -5px 0 #818cf8;"></span><span class="theme-opt-info"><strong>Obsidian Indigo</strong><small>Deep academic navy</small></span></button>
-                  <button class="theme-option" data-theme-opt="forest" onclick="app.setTheme('forest')" title="Forest Canopy — Deep evergreen study"><span class="theme-swatch" style="background:linear-gradient(135deg,#13261d 52%,#09140f 52%);border-color:#34d399;box-shadow:inset -5px -5px 0 #34d399;"></span><span class="theme-opt-info"><strong>Forest Canopy</strong><small>Deep evergreen study</small></span></button>
-                  <button class="theme-option" data-theme-opt="burgundy" onclick="app.setTheme('burgundy')" title="Burgundy Study — Warm wine library"><span class="theme-swatch" style="background:linear-gradient(135deg,#29141c 52%,#160a0e 52%);border-color:#fb7185;box-shadow:inset -5px -5px 0 #fb7185;"></span><span class="theme-opt-info"><strong>Burgundy Study</strong><small>Warm wine library</small></span></button>
-                  <button class="theme-option" data-theme-opt="nord" onclick="app.setTheme('nord')" title="Nord Aurora — Arctic blue-grey palette"><span class="theme-swatch" style="background:linear-gradient(135deg,#2e3440 52%,#242933 52%);border-color:#88c0d0;box-shadow:inset -5px -5px 0 #88c0d0;"></span><span class="theme-opt-info"><strong>Nord Aurora</strong><small>Arctic blue-grey palette</small></span></button>
-                  <button class="theme-option" data-theme-opt="tokyo" onclick="app.setTheme('tokyo')" title="Tokyo Night — Electric midnight indigo"><span class="theme-swatch" style="background:linear-gradient(135deg,#1f2335 52%,#16161e 52%);border-color:#7aa2f7;box-shadow:inset -5px -5px 0 #7aa2f7;"></span><span class="theme-opt-info"><strong>Tokyo Night</strong><small>Electric midnight indigo</small></span></button>
-                  <button class="theme-option" data-theme-opt="dracula" onclick="app.setTheme('dracula')" title="Dracula Clinical — Crisp violet & cyan"><span class="theme-swatch" style="background:linear-gradient(135deg,#282a36 52%,#1e1f29 52%);border-color:#bd93f9;box-shadow:inset -5px -5px 0 #bd93f9;"></span><span class="theme-opt-info"><strong>Dracula Clinical</strong><small>Crisp violet & cyan</small></span></button>
-                  <button class="theme-option" data-theme-opt="gruvbox" onclick="app.setTheme('gruvbox')" title="Gruvbox Warm — Retro amber dark mode"><span class="theme-swatch" style="background:linear-gradient(135deg,#282828 52%,#1d2021 52%);border-color:#fabd2f;box-shadow:inset -5px -5px 0 #fabd2f;"></span><span class="theme-opt-info"><strong>Gruvbox Warm</strong><small>Retro amber dark mode</small></span></button>
-                  <button class="theme-option" data-theme-opt="catppuccin" onclick="app.setTheme('catppuccin')" title="Catppuccin Mocha — Pastel velvet dark"><span class="theme-swatch" style="background:linear-gradient(135deg,#242436 52%,#181825 52%);border-color:#94e2d5;box-shadow:inset -5px -5px 0 #94e2d5;"></span><span class="theme-opt-info"><strong>Catppuccin Mocha</strong><small>Pastel velvet dark</small></span></button>
-                  <button class="theme-option" data-theme-opt="solarized" onclick="app.setTheme('solarized')" title="Solarized Dark — Precision teal terminal"><span class="theme-swatch" style="background:linear-gradient(135deg,#073642 52%,#00212b 52%);border-color:#2aa198;box-shadow:inset -5px -5px 0 #2aa198;"></span><span class="theme-opt-info"><strong>Solarized Dark</strong><small>Precision teal terminal</small></span></button>
-                </div>
-                <div class="theme-group-heading">Designer Dark</div>
-                <div class="theme-grid-2col">
-                  <button class="theme-option" data-theme-opt="light" onclick="app.setTheme('light')" title="Paper Light — Warm archival editorial"><span class="theme-swatch" style="background:linear-gradient(135deg,#ffffff 52%,#f7f5f0 52%);border-color:#0d9488;box-shadow:inset -5px -5px 0 #0d9488;"></span><span class="theme-opt-info"><strong>Paper Light</strong><small>Warm archival editorial</small></span></button>
-                  <button class="theme-option" data-theme-opt="sepia" onclick="app.setTheme('sepia')" title="Reading Sepia — Low-glare warm study"><span class="theme-swatch" style="background:linear-gradient(135deg,#faf4e8 52%,#f3ead8 52%);border-color:#0f766e;box-shadow:inset -5px -5px 0 #0f766e;"></span><span class="theme-opt-info"><strong>Reading Sepia</strong><small>Low-glare warm study</small></span></button>
-                  <button class="theme-option" data-theme-opt="alabaster" onclick="app.setTheme('alabaster')" title="Alabaster Minimal — Crisp gallery white"><span class="theme-swatch" style="background:linear-gradient(135deg,#ffffff 52%,#f9fafb 52%);border-color:#2563eb;box-shadow:inset -5px -5px 0 #2563eb;"></span><span class="theme-opt-info"><strong>Alabaster Minimal</strong><small>Crisp gallery white</small></span></button>
-                  <button class="theme-option" data-theme-opt="sage" onclick="app.setTheme('sage')" title="Botanical Sage — Calm herbal studio"><span class="theme-swatch" style="background:linear-gradient(135deg,#f8fbf8 52%,#eef3ee 52%);border-color:#15803d;box-shadow:inset -5px -5px 0 #15803d;"></span><span class="theme-opt-info"><strong>Botanical Sage</strong><small>Calm herbal studio</small></span></button>
-                  <button class="theme-option" data-theme-opt="azure" onclick="app.setTheme('azure')" title="Clinical Azure — Bright hospital daylight"><span class="theme-swatch" style="background:linear-gradient(135deg,#f9fcff 52%,#eff5fb 52%);border-color:#0284c7;box-shadow:inset -5px -5px 0 #0284c7;"></span><span class="theme-opt-info"><strong>Clinical Azure</strong><small>Bright hospital daylight</small></span></button>
-                  <button class="theme-option" data-theme-opt="rose" onclick="app.setTheme('rose')" title="Rose Quartz — Soft blush editorial"><span class="theme-swatch" style="background:linear-gradient(135deg,#fffafb 52%,#faf1f3 52%);border-color:#be123c;box-shadow:inset -5px -5px 0 #be123c;"></span><span class="theme-opt-info"><strong>Rose Quartz</strong><small>Soft blush editorial</small></span></button>
-                  <button class="theme-option" data-theme-opt="parchment" onclick="app.setTheme('parchment')" title="Parchment Classic — Antique medical journal"><span class="theme-swatch" style="background:linear-gradient(135deg,#f8f0df 52%,#efe5cf 52%);border-color:#b45309;box-shadow:inset -5px -5px 0 #b45309;"></span><span class="theme-opt-info"><strong>Parchment Classic</strong><small>Antique medical journal</small></span></button>
-                  <button class="theme-option" data-theme-opt="matcha" onclick="app.setTheme('matcha')" title="Matcha Studio — Soft ceremonial green"><span class="theme-swatch" style="background:linear-gradient(135deg,#f7faf1 52%,#edf2e4 52%);border-color:#4d7c0f;box-shadow:inset -5px -5px 0 #4d7c0f;"></span><span class="theme-opt-info"><strong>Matcha Studio</strong><small>Soft ceremonial green</small></span></button>
-                  <button class="theme-option" data-theme-opt="espresso" onclick="app.setTheme('espresso')" title="Espresso Cream — Latte & roasted ink"><span class="theme-swatch" style="background:linear-gradient(135deg,#fbf8f5 52%,#f2ece6 52%);border-color:#9a3412;box-shadow:inset -5px -5px 0 #9a3412;"></span><span class="theme-opt-info"><strong>Espresso Cream</strong><small>Latte & roasted ink</small></span></button>
-                  <button class="theme-option" data-theme-opt="apricot" onclick="app.setTheme('apricot')" title="Apricot Dawn — Warm sunrise paper"><span class="theme-swatch" style="background:linear-gradient(135deg,#fffaf5 52%,#fbf1e8 52%);border-color:#c2410c;box-shadow:inset -5px -5px 0 #c2410c;"></span><span class="theme-opt-info"><strong>Apricot Dawn</strong><small>Warm sunrise paper</small></span></button>
-                  <button class="theme-option" data-theme-opt="lavender" onclick="app.setTheme('lavender')" title="Lavender Mist — Calm violet paper"><span class="theme-swatch" style="background:linear-gradient(135deg,#faf8ff 52%,#f3f0fa 52%);border-color:#7c3aed;box-shadow:inset -5px -5px 0 #7c3aed;"></span><span class="theme-opt-info"><strong>Lavender Mist</strong><small>Calm violet paper</small></span></button>
-                  <button class="theme-option" data-theme-opt="nordic" onclick="app.setTheme('nordic')" title="Nordic Frost — Cool Scandinavian slate"><span class="theme-swatch" style="background:linear-gradient(135deg,#f8fafc 52%,#edf1f5 52%);border-color:#0f766e;box-shadow:inset -5px -5px 0 #0f766e;"></span><span class="theme-opt-info"><strong>Nordic Frost</strong><small>Cool Scandinavian slate</small></span></button>
-                  <button class="theme-option" data-theme-opt="dark" onclick="app.setTheme('dark')" title="Night Ward — Deep clinical slate"><span class="theme-swatch" style="background:linear-gradient(135deg,#161d27 52%,#0d1117 52%);border-color:#2dd4bf;box-shadow:inset -5px -5px 0 #2dd4bf;"></span><span class="theme-opt-info"><strong>Night Ward</strong><small>Deep clinical slate</small></span></button>
-                  <button class="theme-option" data-theme-opt="amoled" onclick="app.setTheme('amoled')" title="AMOLED Focus — Pure obsidian contrast"><span class="theme-swatch" style="background:linear-gradient(135deg,#0b0e14 52%,#000000 52%);border-color:#2dd4bf;box-shadow:inset -5px -5px 0 #2dd4bf;"></span><span class="theme-opt-info"><strong>AMOLED Focus</strong><small>Pure obsidian contrast</small></span></button>
-                  <button class="theme-option" data-theme-opt="midnight" onclick="app.setTheme('midnight')" title="Midnight Teal — Deep surgical ocean"><span class="theme-swatch" style="background:linear-gradient(135deg,#0e242b 52%,#061317 52%);border-color:#2dd4bf;box-shadow:inset -5px -5px 0 #2dd4bf;"></span><span class="theme-opt-info"><strong>Midnight Teal</strong><small>Deep surgical ocean</small></span></button>
-                  <button class="theme-option" data-theme-opt="indigo" onclick="app.setTheme('indigo')" title="Obsidian Indigo — Deep academic navy"><span class="theme-swatch" style="background:linear-gradient(135deg,#161c36 52%,#0b0e1c 52%);border-color:#818cf8;box-shadow:inset -5px -5px 0 #818cf8;"></span><span class="theme-opt-info"><strong>Obsidian Indigo</strong><small>Deep academic navy</small></span></button>
-                  <button class="theme-option" data-theme-opt="forest" onclick="app.setTheme('forest')" title="Forest Canopy — Deep evergreen study"><span class="theme-swatch" style="background:linear-gradient(135deg,#13261d 52%,#09140f 52%);border-color:#34d399;box-shadow:inset -5px -5px 0 #34d399;"></span><span class="theme-opt-info"><strong>Forest Canopy</strong><small>Deep evergreen study</small></span></button>
-                  <button class="theme-option" data-theme-opt="burgundy" onclick="app.setTheme('burgundy')" title="Burgundy Study — Warm wine library"><span class="theme-swatch" style="background:linear-gradient(135deg,#29141c 52%,#160a0e 52%);border-color:#fb7185;box-shadow:inset -5px -5px 0 #fb7185;"></span><span class="theme-opt-info"><strong>Burgundy Study</strong><small>Warm wine library</small></span></button>
-                  <button class="theme-option" data-theme-opt="nord" onclick="app.setTheme('nord')" title="Nord Aurora — Arctic blue-grey palette"><span class="theme-swatch" style="background:linear-gradient(135deg,#2e3440 52%,#242933 52%);border-color:#88c0d0;box-shadow:inset -5px -5px 0 #88c0d0;"></span><span class="theme-opt-info"><strong>Nord Aurora</strong><small>Arctic blue-grey palette</small></span></button>
-                  <button class="theme-option" data-theme-opt="tokyo" onclick="app.setTheme('tokyo')" title="Tokyo Night — Electric midnight indigo"><span class="theme-swatch" style="background:linear-gradient(135deg,#1f2335 52%,#16161e 52%);border-color:#7aa2f7;box-shadow:inset -5px -5px 0 #7aa2f7;"></span><span class="theme-opt-info"><strong>Tokyo Night</strong><small>Electric midnight indigo</small></span></button>
-                  <button class="theme-option" data-theme-opt="dracula" onclick="app.setTheme('dracula')" title="Dracula Clinical — Crisp violet & cyan"><span class="theme-swatch" style="background:linear-gradient(135deg,#282a36 52%,#1e1f29 52%);border-color:#bd93f9;box-shadow:inset -5px -5px 0 #bd93f9;"></span><span class="theme-opt-info"><strong>Dracula Clinical</strong><small>Crisp violet & cyan</small></span></button>
-                  <button class="theme-option" data-theme-opt="gruvbox" onclick="app.setTheme('gruvbox')" title="Gruvbox Warm — Retro amber dark mode"><span class="theme-swatch" style="background:linear-gradient(135deg,#282828 52%,#1d2021 52%);border-color:#fabd2f;box-shadow:inset -5px -5px 0 #fabd2f;"></span><span class="theme-opt-info"><strong>Gruvbox Warm</strong><small>Retro amber dark mode</small></span></button>
-                  <button class="theme-option" data-theme-opt="catppuccin" onclick="app.setTheme('catppuccin')" title="Catppuccin Mocha — Pastel velvet dark"><span class="theme-swatch" style="background:linear-gradient(135deg,#242436 52%,#181825 52%);border-color:#94e2d5;box-shadow:inset -5px -5px 0 #94e2d5;"></span><span class="theme-opt-info"><strong>Catppuccin Mocha</strong><small>Pastel velvet dark</small></span></button>
-                  <button class="theme-option" data-theme-opt="solarized" onclick="app.setTheme('solarized')" title="Solarized Dark — Precision teal terminal"><span class="theme-swatch" style="background:linear-gradient(135deg,#073642 52%,#00212b 52%);border-color:#2aa198;box-shadow:inset -5px -5px 0 #2aa198;"></span><span class="theme-opt-info"><strong>Solarized Dark</strong><small>Precision teal terminal</small></span></button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <button class="icon-btn icon-btn-themes" id="theme-toggle-btn" onclick="app.openThemeModal()" title="Choose from 24 Studio Themes">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>
+            <span class="icon-btn-label">Themes (24)</span>
+          </button>
         </div>
       </header>
 
@@ -861,6 +745,487 @@
     </div>
   </div>
 
+  <!-- Fixed Collapsed-Sidebar Tooltip -->
+  <div id="sidebar-tooltip" class="sidebar-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <!-- 24-Theme Studio Modal -->
+  <div id="theme-modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) app.closeThemeModal()">
+    <div class="modal-dialog theme-studio-dialog" role="dialog" aria-label="24 Studio Themes">
+      <div class="modal-head">
+        <div>
+          <h3 class="section-title">Studio Themes <span class="theme-count-pill">24 Themes</span></h3>
+          <p class="section-sub">Click any theme to preview live across the entire ReviseRx workspace</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="app.closeThemeModal()">Done</button>
+      </div>
+      <div class="theme-filter-tabs" role="tablist" aria-label="Filter themes by collection">
+        <button type="button" class="theme-cat-tab active" data-tcat="all" onclick="app.filterThemeModal('all', this)">All (24)</button>
+        <button type="button" class="theme-cat-tab" data-tcat="Editorial Light" onclick="app.filterThemeModal('Editorial Light', this)">Editorial Light (6)</button>
+        <button type="button" class="theme-cat-tab" data-tcat="Warm &amp; Literary" onclick="app.filterThemeModal('Warm & Literary', this)">Warm &amp; Literary (6)</button>
+        <button type="button" class="theme-cat-tab" data-tcat="Clinical Dark" onclick="app.filterThemeModal('Clinical Dark', this)">Clinical Dark (6)</button>
+        <button type="button" class="theme-cat-tab" data-tcat="Designer Dark" onclick="app.filterThemeModal('Designer Dark', this)">Designer Dark (6)</button>
+      </div>
+      <div class="theme-studio-grid" id="theme-studio-grid">
+          <button type="button" class="theme-studio-card" data-theme-card="light" data-theme-group="Editorial Light" onclick="app.setTheme('light')">
+            <div class="theme-preview-box" style="background:#f7f5f0;border-color:#0d9488;">
+              <div class="tp-sidebar" style="background:#efece5;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#ffffff;">
+                  <span class="tp-bar" style="background:#0d9488;"></span>
+                  <span class="tp-line" style="background:#14181f;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#14181f;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Paper Light</strong>
+                <span class="theme-card-dot" style="background:#0d9488;"></span>
+              </div>
+              <span class="theme-card-desc">Warm archival editorial</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="sepia" data-theme-group="Editorial Light" onclick="app.setTheme('sepia')">
+            <div class="theme-preview-box" style="background:#f3ead8;border-color:#0f766e;">
+              <div class="tp-sidebar" style="background:#ebe0ca;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#faf4e8;">
+                  <span class="tp-bar" style="background:#0f766e;"></span>
+                  <span class="tp-line" style="background:#2d2217;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#2d2217;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Reading Sepia</strong>
+                <span class="theme-card-dot" style="background:#0f766e;"></span>
+              </div>
+              <span class="theme-card-desc">Low-glare warm study</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="alabaster" data-theme-group="Editorial Light" onclick="app.setTheme('alabaster')">
+            <div class="theme-preview-box" style="background:#f9fafb;border-color:#2563eb;">
+              <div class="tp-sidebar" style="background:#f1f3f5;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#ffffff;">
+                  <span class="tp-bar" style="background:#2563eb;"></span>
+                  <span class="tp-line" style="background:#111827;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#111827;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Alabaster Minimal</strong>
+                <span class="theme-card-dot" style="background:#2563eb;"></span>
+              </div>
+              <span class="theme-card-desc">Crisp gallery white</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="sage" data-theme-group="Editorial Light" onclick="app.setTheme('sage')">
+            <div class="theme-preview-box" style="background:#eef3ee;border-color:#15803d;">
+              <div class="tp-sidebar" style="background:#e3ebe3;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#f8fbf8;">
+                  <span class="tp-bar" style="background:#15803d;"></span>
+                  <span class="tp-line" style="background:#16241a;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#16241a;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Botanical Sage</strong>
+                <span class="theme-card-dot" style="background:#15803d;"></span>
+              </div>
+              <span class="theme-card-desc">Calm herbal studio</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="azure" data-theme-group="Editorial Light" onclick="app.setTheme('azure')">
+            <div class="theme-preview-box" style="background:#eff5fb;border-color:#0284c7;">
+              <div class="tp-sidebar" style="background:#e2ecf7;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#f9fcff;">
+                  <span class="tp-bar" style="background:#0284c7;"></span>
+                  <span class="tp-line" style="background:#0f1e33;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#0f1e33;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Clinical Azure</strong>
+                <span class="theme-card-dot" style="background:#0284c7;"></span>
+              </div>
+              <span class="theme-card-desc">Bright hospital daylight</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="rose" data-theme-group="Editorial Light" onclick="app.setTheme('rose')">
+            <div class="theme-preview-box" style="background:#faf1f3;border-color:#be123c;">
+              <div class="tp-sidebar" style="background:#f4e4e8;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#fffafb;">
+                  <span class="tp-bar" style="background:#be123c;"></span>
+                  <span class="tp-line" style="background:#2a161c;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#2a161c;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Rose Quartz</strong>
+                <span class="theme-card-dot" style="background:#be123c;"></span>
+              </div>
+              <span class="theme-card-desc">Soft blush editorial</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="parchment" data-theme-group="Warm & Literary" onclick="app.setTheme('parchment')">
+            <div class="theme-preview-box" style="background:#efe5cf;border-color:#b45309;">
+              <div class="tp-sidebar" style="background:#e6d8bc;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#f8f0df;">
+                  <span class="tp-bar" style="background:#b45309;"></span>
+                  <span class="tp-line" style="background:#2b2116;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#2b2116;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Parchment Classic</strong>
+                <span class="theme-card-dot" style="background:#b45309;"></span>
+              </div>
+              <span class="theme-card-desc">Antique medical journal</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="matcha" data-theme-group="Warm & Literary" onclick="app.setTheme('matcha')">
+            <div class="theme-preview-box" style="background:#edf2e4;border-color:#4d7c0f;">
+              <div class="tp-sidebar" style="background:#e2ebd4;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#f7faf1;">
+                  <span class="tp-bar" style="background:#4d7c0f;"></span>
+                  <span class="tp-line" style="background:#1d2616;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#1d2616;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Matcha Studio</strong>
+                <span class="theme-card-dot" style="background:#4d7c0f;"></span>
+              </div>
+              <span class="theme-card-desc">Soft ceremonial green</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="espresso" data-theme-group="Warm & Literary" onclick="app.setTheme('espresso')">
+            <div class="theme-preview-box" style="background:#f2ece6;border-color:#9a3412;">
+              <div class="tp-sidebar" style="background:#e8dfd6;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#fbf8f5;">
+                  <span class="tp-bar" style="background:#9a3412;"></span>
+                  <span class="tp-line" style="background:#271c15;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#271c15;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Espresso Cream</strong>
+                <span class="theme-card-dot" style="background:#9a3412;"></span>
+              </div>
+              <span class="theme-card-desc">Latte & roasted ink</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="apricot" data-theme-group="Warm & Literary" onclick="app.setTheme('apricot')">
+            <div class="theme-preview-box" style="background:#fbf1e8;border-color:#c2410c;">
+              <div class="tp-sidebar" style="background:#f5e4d6;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#fffaf5;">
+                  <span class="tp-bar" style="background:#c2410c;"></span>
+                  <span class="tp-line" style="background:#2c1c12;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#2c1c12;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Apricot Dawn</strong>
+                <span class="theme-card-dot" style="background:#c2410c;"></span>
+              </div>
+              <span class="theme-card-desc">Warm sunrise paper</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="lavender" data-theme-group="Warm & Literary" onclick="app.setTheme('lavender')">
+            <div class="theme-preview-box" style="background:#f3f0fa;border-color:#7c3aed;">
+              <div class="tp-sidebar" style="background:#e8e2f6;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#faf8ff;">
+                  <span class="tp-bar" style="background:#7c3aed;"></span>
+                  <span class="tp-line" style="background:#1e1633;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#1e1633;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Lavender Mist</strong>
+                <span class="theme-card-dot" style="background:#7c3aed;"></span>
+              </div>
+              <span class="theme-card-desc">Calm violet paper</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="nordic" data-theme-group="Warm & Literary" onclick="app.setTheme('nordic')">
+            <div class="theme-preview-box" style="background:#edf1f5;border-color:#0f766e;">
+              <div class="tp-sidebar" style="background:#e2e8f0;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#f8fafc;">
+                  <span class="tp-bar" style="background:#0f766e;"></span>
+                  <span class="tp-line" style="background:#1a2332;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#1a2332;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Nordic Frost</strong>
+                <span class="theme-card-dot" style="background:#0f766e;"></span>
+              </div>
+              <span class="theme-card-desc">Cool Scandinavian slate</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="dark" data-theme-group="Clinical Dark" onclick="app.setTheme('dark')">
+            <div class="theme-preview-box" style="background:#0d1117;border-color:#2dd4bf;">
+              <div class="tp-sidebar" style="background:#131922;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#161d27;">
+                  <span class="tp-bar" style="background:#2dd4bf;"></span>
+                  <span class="tp-line" style="background:#f0f4f8;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#f0f4f8;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Night Ward</strong>
+                <span class="theme-card-dot" style="background:#2dd4bf;"></span>
+              </div>
+              <span class="theme-card-desc">Deep clinical slate</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="amoled" data-theme-group="Clinical Dark" onclick="app.setTheme('amoled')">
+            <div class="theme-preview-box" style="background:#000000;border-color:#2dd4bf;">
+              <div class="tp-sidebar" style="background:#07090d;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#0b0e14;">
+                  <span class="tp-bar" style="background:#2dd4bf;"></span>
+                  <span class="tp-line" style="background:#f8fafc;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#f8fafc;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>AMOLED Focus</strong>
+                <span class="theme-card-dot" style="background:#2dd4bf;"></span>
+              </div>
+              <span class="theme-card-desc">Pure obsidian contrast</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="midnight" data-theme-group="Clinical Dark" onclick="app.setTheme('midnight')">
+            <div class="theme-preview-box" style="background:#061317;border-color:#2dd4bf;">
+              <div class="tp-sidebar" style="background:#0a1c22;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#0e242b;">
+                  <span class="tp-bar" style="background:#2dd4bf;"></span>
+                  <span class="tp-line" style="background:#ecfeff;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#ecfeff;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Midnight Teal</strong>
+                <span class="theme-card-dot" style="background:#2dd4bf;"></span>
+              </div>
+              <span class="theme-card-desc">Deep surgical ocean</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="indigo" data-theme-group="Clinical Dark" onclick="app.setTheme('indigo')">
+            <div class="theme-preview-box" style="background:#0b0e1c;border-color:#818cf8;">
+              <div class="tp-sidebar" style="background:#11162b;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#161c36;">
+                  <span class="tp-bar" style="background:#818cf8;"></span>
+                  <span class="tp-line" style="background:#eef2ff;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#eef2ff;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Obsidian Indigo</strong>
+                <span class="theme-card-dot" style="background:#818cf8;"></span>
+              </div>
+              <span class="theme-card-desc">Deep academic navy</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="forest" data-theme-group="Clinical Dark" onclick="app.setTheme('forest')">
+            <div class="theme-preview-box" style="background:#09140f;border-color:#34d399;">
+              <div class="tp-sidebar" style="background:#0e1e17;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#13261d;">
+                  <span class="tp-bar" style="background:#34d399;"></span>
+                  <span class="tp-line" style="background:#ecfdf5;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#ecfdf5;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Forest Canopy</strong>
+                <span class="theme-card-dot" style="background:#34d399;"></span>
+              </div>
+              <span class="theme-card-desc">Deep evergreen study</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="burgundy" data-theme-group="Clinical Dark" onclick="app.setTheme('burgundy')">
+            <div class="theme-preview-box" style="background:#160a0e;border-color:#fb7185;">
+              <div class="tp-sidebar" style="background:#200f15;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#29141c;">
+                  <span class="tp-bar" style="background:#fb7185;"></span>
+                  <span class="tp-line" style="background:#fff1f2;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#fff1f2;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Burgundy Study</strong>
+                <span class="theme-card-dot" style="background:#fb7185;"></span>
+              </div>
+              <span class="theme-card-desc">Warm wine library</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="nord" data-theme-group="Designer Dark" onclick="app.setTheme('nord')">
+            <div class="theme-preview-box" style="background:#242933;border-color:#88c0d0;">
+              <div class="tp-sidebar" style="background:#2a303c;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#2e3440;">
+                  <span class="tp-bar" style="background:#88c0d0;"></span>
+                  <span class="tp-line" style="background:#eceff4;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#eceff4;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Nord Aurora</strong>
+                <span class="theme-card-dot" style="background:#88c0d0;"></span>
+              </div>
+              <span class="theme-card-desc">Arctic blue-grey palette</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="tokyo" data-theme-group="Designer Dark" onclick="app.setTheme('tokyo')">
+            <div class="theme-preview-box" style="background:#16161e;border-color:#7aa2f7;">
+              <div class="tp-sidebar" style="background:#1a1b26;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#1f2335;">
+                  <span class="tp-bar" style="background:#7aa2f7;"></span>
+                  <span class="tp-line" style="background:#c0caf5;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#c0caf5;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Tokyo Night</strong>
+                <span class="theme-card-dot" style="background:#7aa2f7;"></span>
+              </div>
+              <span class="theme-card-desc">Electric midnight indigo</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="dracula" data-theme-group="Designer Dark" onclick="app.setTheme('dracula')">
+            <div class="theme-preview-box" style="background:#1e1f29;border-color:#bd93f9;">
+              <div class="tp-sidebar" style="background:#242634;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#282a36;">
+                  <span class="tp-bar" style="background:#bd93f9;"></span>
+                  <span class="tp-line" style="background:#f8f8f2;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#f8f8f2;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Dracula Clinical</strong>
+                <span class="theme-card-dot" style="background:#bd93f9;"></span>
+              </div>
+              <span class="theme-card-desc">Crisp violet & cyan</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="gruvbox" data-theme-group="Designer Dark" onclick="app.setTheme('gruvbox')">
+            <div class="theme-preview-box" style="background:#1d2021;border-color:#fabd2f;">
+              <div class="tp-sidebar" style="background:#242424;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#282828;">
+                  <span class="tp-bar" style="background:#fabd2f;"></span>
+                  <span class="tp-line" style="background:#ebdbb2;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#ebdbb2;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Gruvbox Warm</strong>
+                <span class="theme-card-dot" style="background:#fabd2f;"></span>
+              </div>
+              <span class="theme-card-desc">Retro amber dark mode</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="catppuccin" data-theme-group="Designer Dark" onclick="app.setTheme('catppuccin')">
+            <div class="theme-preview-box" style="background:#181825;border-color:#94e2d5;">
+              <div class="tp-sidebar" style="background:#1e1e2e;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#242436;">
+                  <span class="tp-bar" style="background:#94e2d5;"></span>
+                  <span class="tp-line" style="background:#cdd6f4;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#cdd6f4;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Catppuccin Mocha</strong>
+                <span class="theme-card-dot" style="background:#94e2d5;"></span>
+              </div>
+              <span class="theme-card-desc">Pastel velvet dark</span>
+            </div>
+          </button>
+          <button type="button" class="theme-studio-card" data-theme-card="solarized" data-theme-group="Designer Dark" onclick="app.setTheme('solarized')">
+            <div class="theme-preview-box" style="background:#00212b;border-color:#2aa198;">
+              <div class="tp-sidebar" style="background:#002833;"></div>
+              <div class="tp-main">
+                <div class="tp-card" style="background:#073642;">
+                  <span class="tp-bar" style="background:#2aa198;"></span>
+                  <span class="tp-line" style="background:#eee8d5;opacity:0.75;"></span>
+                  <span class="tp-line short" style="background:#eee8d5;opacity:0.35;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="theme-card-meta">
+              <div class="theme-card-name-row">
+                <strong>Solarized Dark</strong>
+                <span class="theme-card-dot" style="background:#2aa198;"></span>
+              </div>
+              <span class="theme-card-desc">Precision teal terminal</span>
+            </div>
+          </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Slide-Over Lab Values & 6 Interactive Clinical Calculators Drawer -->
   <div id="drawer-backdrop" class="drawer-backdrop" onclick="app.closeLabDrawer()"></div>
   <aside id="lab-drawer" class="lab-drawer" aria-label="Clinical Lab Values and Calculators">
@@ -1067,6 +1432,6 @@
   <script src="data/analysis.js?v=9"></script>
   <script src="data/law_ethics.js?v=9"></script>
   <script src="data/coc_exams.js?v=9"></script>
-  <script src="js/app.js?v=9.1.1"></script>
+  <script src="js/app.js?v=9.2.1"></script>
 </body>
 </html>

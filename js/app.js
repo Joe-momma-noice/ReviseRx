@@ -188,6 +188,7 @@ class ReviseRxApp {
     await this.loadCocShard();
     this.bindEvents();
     this.bindV9Events();
+    this.initSidebarTooltips();
     this.refreshAllHeaderBadges();
     this.renderCountdown();
     this.renderDashboard();
@@ -385,8 +386,8 @@ class ReviseRxApp {
     document.querySelectorAll('[data-theme-pick]').forEach(el => {
       el.classList.toggle('active', el.dataset.themePick === t);
     });
-    document.querySelectorAll('[data-theme-opt]').forEach(el => {
-      el.classList.toggle('active', el.dataset.themeOpt === t);
+    document.querySelectorAll('[data-theme-card]').forEach(el => {
+      el.classList.toggle('active', el.dataset.themeCard === t);
     });
     const btn = document.getElementById('theme-toggle-btn');
     if (btn) {
@@ -401,7 +402,6 @@ class ReviseRxApp {
     this.state.theme = themeName;
     this.saveState();
     this.applyTheme();
-    this.closeThemeMenu();
     this.playTone('click');
     const labels = {light: 'Paper Light', sepia: 'Reading Sepia', alabaster: 'Alabaster Minimal', sage: 'Botanical Sage', azure: 'Clinical Azure', rose: 'Rose Quartz', parchment: 'Parchment Classic', matcha: 'Matcha Studio', espresso: 'Espresso Cream', apricot: 'Apricot Dawn', lavender: 'Lavender Mist', nordic: 'Nordic Frost', dark: 'Night Ward', amoled: 'AMOLED Focus', midnight: 'Midnight Teal', indigo: 'Obsidian Indigo', forest: 'Forest Canopy', burgundy: 'Burgundy Study', nord: 'Nord Aurora', tokyo: 'Tokyo Night', dracula: 'Dracula Clinical', gruvbox: 'Gruvbox Warm', catppuccin: 'Catppuccin Mocha', solarized: 'Solarized Dark'};
     this.toast(`Theme: ${labels[themeName] || themeName}`);
@@ -2142,8 +2142,8 @@ class ReviseRxApp {
       const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
       if (e.key === 'Escape') {
         this.closeShortcutsModal();
-        this.closeThemeMenu();
-        const hlPop = document.getElementById('hl-popover');
+        this.closeThemeModal();
+            const hlPop = document.getElementById('hl-popover');
         if (hlPop) hlPop.classList.remove('open');
       }
       if (inInput || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2457,6 +2457,61 @@ class ReviseRxApp {
     this.saveState();
     this.playTone('click');
     if (document.getElementById('view-qbank')?.classList.contains('active')) this.renderQBankQuestion();
+  }
+
+
+  openThemeModal() {
+    const bd = document.getElementById('theme-modal-backdrop');
+    if (bd) bd.classList.add('open');
+  }
+
+  closeThemeModal() {
+    const bd = document.getElementById('theme-modal-backdrop');
+    if (bd) bd.classList.remove('open');
+  }
+
+  filterThemeModal(group, btnEl) {
+    if (btnEl && btnEl.parentElement) {
+      btnEl.parentElement.querySelectorAll('.theme-cat-tab').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+    document.querySelectorAll('#theme-studio-grid .theme-studio-card').forEach(card => {
+      const show = group === 'all' || card.dataset.themeGroup === group;
+      card.style.display = show ? '' : 'none';
+    });
+  }
+
+  initSidebarTooltips() {
+    const tip = document.getElementById('sidebar-tooltip');
+    const shell = document.getElementById('app-shell');
+    if (!tip || !shell) return;
+
+    const showTip = (el) => {
+      if (!shell.classList.contains('sidebar-collapsed')) return;
+      const text = el.getAttribute('data-tooltip');
+      if (!text) return;
+      const rect = el.getBoundingClientRect();
+      tip.textContent = text;
+      tip.style.top = `${Math.round(rect.top + rect.height / 2)}px`;
+      tip.style.left = `${Math.round(rect.right + 12)}px`;
+      tip.classList.add('visible');
+      tip.setAttribute('aria-hidden', 'false');
+    };
+
+    const hideTip = () => {
+      tip.classList.remove('visible');
+      tip.setAttribute('aria-hidden', 'true');
+    };
+
+    document.querySelectorAll('#sidebar .nav-btn[data-tooltip]').forEach(btn => {
+      btn.addEventListener('mouseenter', () => showTip(btn));
+      btn.addEventListener('mouseleave', hideTip);
+      btn.addEventListener('focus', () => showTip(btn));
+      btn.addEventListener('blur', hideTip);
+      btn.addEventListener('click', hideTip);
+    });
+    const navEl = document.querySelector('#sidebar .sidebar-nav');
+    if (navEl) navEl.addEventListener('scroll', hideTip);
   }
 
   openShortcutsModal() {
