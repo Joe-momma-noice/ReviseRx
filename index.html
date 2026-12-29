@@ -1,92 +1,146 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ReviseRx — Clinical Pharmacy Revision Platform (AAU + Global)</title>
+  <title>ReviseRx — Clinical Pharmacy Revision Studio (AAU + Global)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=8" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
-  <canvas id="confetti-canvas"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-  <div class="app-shell">
-    <!-- Left Navigation Sidebar (Revise MSRA + Quesmed Studio Shell) -->
+  <!-- Floating Clinical Vignette Text Highlighter Toolbar -->
+  <div id="hl-popover" class="hl-popover" role="toolbar" aria-label="Highlight selected text">
+    <button type="button" class="hl-swatch hl-swatch-yellow" data-hl="yellow" onclick="app.applyTextHighlight('yellow')" title="Highlight Yellow">
+      <span class="hl-dot"></span><span>Yellow</span>
+    </button>
+    <button type="button" class="hl-swatch hl-swatch-mint" data-hl="mint" onclick="app.applyTextHighlight('mint')" title="Highlight Mint">
+      <span class="hl-dot"></span><span>Mint</span>
+    </button>
+    <button type="button" class="hl-swatch hl-swatch-rose" data-hl="rose" onclick="app.applyTextHighlight('rose')" title="Highlight Rose">
+      <span class="hl-dot"></span><span>Rose</span>
+    </button>
+    <span class="hl-divider" aria-hidden="true"></span>
+    <button type="button" class="hl-clear-btn" onclick="app.clearActiveQuestionHighlights()" title="Clear all highlights on this vignette">Clear</button>
+  </div>
+
+  <div id="mobile-sidebar-backdrop" class="mobile-sidebar-backdrop" onclick="app.closeMobileSidebar()"></div>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Left Navigation Studio Sidebar -->
     <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
-      <div class="sidebar-brand" onclick="app.navigate('dashboard')">
-        <div class="brand-mark">Rx</div>
-        <div class="brand-wordmark">Revise<span>Rx</span></div>
+      <div class="sidebar-top">
+        <div class="sidebar-brand" onclick="app.navigate('dashboard')" role="button" tabindex="0" aria-label="ReviseRx Home">
+          <div class="brand-mark">
+            <span class="brand-mark-rx">Rx</span>
+          </div>
+          <div class="brand-wordmark-wrap">
+            <div class="brand-wordmark">Revise<span>Rx</span></div>
+            <div class="brand-edition">Clinical Studio v9</div>
+          </div>
+        </div>
+        <button id="sidebar-collapse-btn" class="sidebar-collapse-btn" onclick="app.toggleSidebarCollapse()" title="Collapse sidebar ([)" aria-label="Collapse sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Daily Study Pulse Mini-Widget -->
+      <div class="sidebar-pulse-card" id="sidebar-pulse-card">
+        <div class="pulse-row-top">
+          <span class="pulse-dot-live" aria-hidden="true"></span>
+          <span class="pulse-label">Today's Session</span>
+          <span class="pulse-count" id="sidebar-today-count">0/30</span>
+        </div>
+        <div class="pulse-bar-track">
+          <div class="pulse-bar-fill" id="sidebar-today-bar" style="width:0%"></div>
+        </div>
+        <div class="pulse-course-dots" id="sidebar-course-dots" title="5 Core AAU Courses">
+          <span class="pc-dot" data-course="pharmacology" title="Pharmacology"></span>
+          <span class="pc-dot" data-course="therapeutics" title="Integrated Therapeutics"></span>
+          <span class="pc-dot" data-course="ipp" title="IPP"></span>
+          <span class="pc-dot" data-course="analysis" title="Pharmaceutical Analysis"></span>
+          <span class="pc-dot" data-course="law_ethics" title="Pharmacy Law &amp; Ethics"></span>
+        </div>
       </div>
 
       <nav class="sidebar-nav">
-        <div class="nav-group-label">Study</div>
-        <button class="nav-btn active" data-view="dashboard" onclick="app.navigate('dashboard')">
+        <div class="nav-group-label">Study Workspace</div>
+        <button class="nav-btn active" data-view="dashboard" data-tooltip="Dashboard" onclick="app.navigate('dashboard')">
           <span class="nav-btn-left">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-            Dashboard
+            <span class="nav-text">Dashboard</span>
           </span>
         </button>
 
-        <button class="nav-btn" data-view="qbank" onclick="app.navigate('qbank')">
+        <button class="nav-btn" data-view="qbank" data-tooltip="Question Bank" onclick="app.navigate('qbank')">
           <span class="nav-btn-left">
             <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            Question Bank
+            <span class="nav-text">Question Bank</span>
           </span>
           <span id="qbank-nav-badge" class="nav-badge">0</span>
         </button>
 
-        <button class="nav-btn" data-view="coc" onclick="app.navigate('coc')">
+        <button class="nav-btn" data-view="coc" data-tooltip="COC Exams" onclick="app.navigate('coc')">
           <span class="nav-btn-left">
             <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            COC Exams
+            <span class="nav-text">COC Exams</span>
           </span>
           <span id="coc-nav-badge" class="nav-badge">0</span>
         </button>
 
-        <button class="nav-btn" data-view="mocks" onclick="app.navigate('mocks')">
+        <button class="nav-btn" data-view="mocks" data-tooltip="Timed Mocks" onclick="app.navigate('mocks')">
           <span class="nav-btn-left">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
-            Timed Mocks
+            <span class="nav-text">Timed Mocks</span>
           </span>
         </button>
 
         <div class="nav-group-label">Active Recall</div>
-        <button class="nav-btn" data-view="clinchers" onclick="app.navigate('clinchers')">
+        <button class="nav-btn" data-view="clinchers" data-tooltip="Clinchers" onclick="app.navigate('clinchers')">
           <span class="nav-btn-left">
             <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            Clinchers
+            <span class="nav-text">Clinchers</span>
           </span>
         </button>
 
-        <button class="nav-btn" data-view="mistakes" onclick="app.navigate('mistakes')">
+        <button class="nav-btn" data-view="mistakes" data-tooltip="Mistake Log" onclick="app.navigate('mistakes')">
           <span class="nav-btn-left">
             <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-            Mistake Log
+            <span class="nav-text">Mistake Log</span>
           </span>
           <span id="mistake-nav-badge" class="nav-badge zero">0</span>
         </button>
 
-        <button class="nav-btn" data-view="curriculum" onclick="app.navigate('curriculum')">
+        <button class="nav-btn" data-view="curriculum" data-tooltip="Curriculum" onclick="app.navigate('curriculum')">
           <span class="nav-btn-left">
             <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            Curriculum
+            <span class="nav-text">Curriculum</span>
           </span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <button class="nav-btn" onclick="app.openLabDrawer('labs')">
+        <button class="nav-btn nav-btn-labs" data-tooltip="Labs &amp; Calculators (L)" onclick="app.openLabDrawer('labs')">
           <span class="nav-btn-left">
             <svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 18a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/></svg>
-            Labs &amp; Calculators
+            <span class="nav-text">Labs &amp; Calculators</span>
           </span>
           <span class="kbd">L</span>
         </button>
+
+        <div class="sidebar-theme-strip" role="group" aria-label="Quick Theme Switcher">
+          <button class="theme-dot-btn" data-theme-pick="light" onclick="app.setTheme('light')" title="Paper Light"></button>
+          <button class="theme-dot-btn" data-theme-pick="sepia" onclick="app.setTheme('sepia')" title="Reading Sepia"></button>
+          <button class="theme-dot-btn" data-theme-pick="dark" onclick="app.setTheme('dark')" title="Night Ward Dark"></button>
+          <button class="theme-dot-btn" data-theme-pick="amoled" onclick="app.setTheme('amoled')" title="AMOLED Midnight"></button>
+        </div>
+
         <div class="sidebar-meta-pill">
-          <span>AAU Clinical Stream</span>
-          <span style="color:var(--teal);font-weight:700;">5 Courses</span>
+          <span class="meta-pill-stream">AAU Clinical Stream</span>
+          <span class="meta-pill-count">5 Courses</span>
         </div>
       </div>
     </aside>
@@ -95,10 +149,14 @@
     <div class="main-wrap">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="mobile-menu-btn" onclick="app.toggleMobileSidebar()" aria-label="Menu">
+          <button class="mobile-menu-btn" onclick="app.toggleMobileSidebar()" aria-label="Toggle Menu">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
-          <h1 id="topbar-title" class="topbar-title">Dashboard</h1>
+          <div class="topbar-crumb">
+            <span class="crumb-root">ReviseRx</span>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <h1 id="topbar-title" class="topbar-title">Dashboard</h1>
+          </div>
         </div>
 
         <div class="topbar-right">
@@ -110,36 +168,80 @@
             <span class="kbd">Ctrl K</span>
           </button>
 
+          <!-- Interactive Pomodoro / Study Block Timer -->
+          <div class="pomo-pill" id="pomo-pill" title="Interactive Study Block Timer">
+            <button class="pomo-play-btn" id="pomo-toggle-btn" onclick="app.togglePomodoro()" aria-label="Start or pause study timer">
+              <svg class="pomo-ring-svg" viewBox="0 0 24 24">
+                <circle class="pomo-ring-bg" cx="12" cy="12" r="9.5"></circle>
+                <circle class="pomo-ring-fg" id="pomo-ring-fg" cx="12" cy="12" r="9.5" stroke-dasharray="59.69" stroke-dashoffset="0"></circle>
+              </svg>
+              <span class="pomo-icon" id="pomo-icon">&#9654;</span>
+            </button>
+            <button class="pomo-time-btn" id="pomo-display" onclick="app.cyclePomodoroPreset()" title="Click to cycle 25m / 50m / 5m break">25:00</button>
+            <button class="pomo-reset-btn" onclick="app.resetPomodoro()" title="Reset study timer" aria-label="Reset study timer">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            </button>
+          </div>
+
           <div class="streak-chip" id="streak-chip" title="Current correct streak">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 4-2.5 6-2.5 9.5a3.5 3.5 0 0 0 7 0c0-2-1-3.5-1.5-4.5 2 1 4 3.5 4 7a7 7 0 1 1-14 0c0-4.5 3.5-7.5 7-12z"/></svg>
             <span id="header-streak">0</span>
           </div>
 
-          <button class="icon-btn" onclick="app.cycleFontSize()" title="Cycle stem text size">A&#xB1;</button>
+          <button class="icon-btn" id="sound-toggle-btn" onclick="app.toggleSound()" title="Toggle subtle audio feedback">
+            <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
 
-          <button class="icon-btn" id="focus-toggle-btn" onclick="app.toggleFocusMode()" title="Distraction-free Exam Focus Mode">
+          <button class="icon-btn" onclick="app.cycleFontSize()" title="Cycle vignette text size">A&#xB1;</button>
+
+          <button class="icon-btn" id="focus-toggle-btn" onclick="app.toggleFocusMode()" title="Distraction-free Exam Focus Mode (Z)">
             <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           </button>
 
-          <button class="icon-btn" onclick="app.toggleLabDrawer()" title="Lab Values &amp; Clinical Calculators (L)">
-            <svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 18a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/></svg>
-            Labs
+          <button class="icon-btn" onclick="app.openShortcutsModal()" title="Keyboard Shortcuts (?)">
+            <span style="font-family:var(--font-mono);font-weight:700;font-size:12px;">?</span>
           </button>
 
-          <button class="icon-btn" id="theme-toggle-btn" onclick="app.toggleTheme()" title="Toggle Light / Dark Mode">
-            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <button class="icon-btn icon-btn-labs" onclick="app.toggleLabDrawer()" title="Lab Values &amp; Clinical Calculators (L)">
+            <svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 18a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/></svg>
+            <span class="icon-btn-label">Labs</span>
           </button>
+
+          <div class="theme-menu-wrap">
+            <button class="icon-btn" id="theme-toggle-btn" onclick="app.toggleThemeMenu(event)" title="Switch Studio Theme">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>
+            </button>
+            <div id="theme-popover" class="theme-popover" role="menu" aria-label="Choose visual theme">
+              <div class="theme-popover-title">Studio Theme</div>
+              <button class="theme-option" data-theme-opt="light" onclick="app.setTheme('light')">
+                <span class="theme-swatch swatch-light"></span>
+                <span class="theme-opt-info"><strong>Paper Light</strong><small>Warm archival editorial</small></span>
+              </button>
+              <button class="theme-option" data-theme-opt="sepia" onclick="app.setTheme('sepia')">
+                <span class="theme-swatch swatch-sepia"></span>
+                <span class="theme-opt-info"><strong>Reading Sepia</strong><small>Low-glare warm study</small></span>
+              </button>
+              <button class="theme-option" data-theme-opt="dark" onclick="app.setTheme('dark')">
+                <span class="theme-swatch swatch-dark"></span>
+                <span class="theme-opt-info"><strong>Night Ward</strong><small>Deep clinical slate</small></span>
+              </button>
+              <button class="theme-option" data-theme-opt="amoled" onclick="app.setTheme('amoled')">
+                <span class="theme-swatch swatch-amoled"></span>
+                <span class="theme-opt-info"><strong>AMOLED Focus</strong><small>Pure obsidian contrast</small></span>
+              </button>
+            </div>
+          </div>
         </div>
       </header>
 
       <main class="app-main">
         <!-- 1. DASHBOARD -->
         <section id="view-dashboard" class="view-section active">
-          <!-- Quesmed-Style Exam Countdown Strip -->
-          <div class="exam-countdown-bar">
+          <!-- Exam Countdown Strip -->
+          <div class="exam-countdown-bar" id="exam-countdown-bar">
             <div class="countdown-left">
               <span class="countdown-pill" id="countdown-days-pill">Set Target</span>
-              <span id="exam-countdown-text">Set your COC, Exit, or AAU exam date to track your daily pace.</span>
+              <span id="exam-countdown-text">Set your COC, Exit, or AAU exam date to track your daily revision pace.</span>
             </div>
             <div class="countdown-right">
               <label for="exam-date-input" class="sr-only">Exam Date</label>
@@ -147,10 +249,11 @@
             </div>
           </div>
 
+          <!-- Editorial Asymmetric Hero Card -->
           <div class="dash-header-card">
-            <div>
+            <div class="dash-hero-copy">
               <div class="eyebrow-tag" id="hero-bank-count">Loading clinical bank...</div>
-              <h2 class="dash-title">Test your clinical pharmacy knowledge.</h2>
+              <h2 class="dash-title">Sharpen your clinical pharmacy judgment.</h2>
               <p class="dash-sub">
                 Focused revision across the 5 AAU Clinical Pharmacy core courses, Ethiopian STG &amp; EFDA guidelines, plus 1,482 real Ethiopian Pharmacy COC &amp; Exit Exam questions.
               </p>
@@ -167,7 +270,7 @@
                 <div class="svg-ring-wrap">
                   <svg viewBox="0 0 100 100">
                     <circle class="ring-bg" cx="50" cy="50" r="40"></circle>
-                    <circle id="ring-readiness" class="ring-fg" cx="50" cy="50" r="40" stroke="#14b8a6" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                    <circle id="ring-readiness" class="ring-fg" cx="50" cy="50" r="40" stroke="var(--brand-accent)" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
                   </svg>
                   <div class="ring-center"><span id="readiness-pct">0%</span></div>
                 </div>
@@ -175,11 +278,11 @@
                 <div class="ring-meta" id="readiness-meta">Answer Qs to calibrate</div>
               </div>
 
-              <div class="ring-card" onclick="app.cycleDailyGoal()" style="cursor:pointer" title="Click to adjust daily target">
+              <div class="ring-card ring-card-interactive" onclick="app.cycleDailyGoal()" role="button" tabindex="0" title="Click to adjust daily target">
                 <div class="svg-ring-wrap">
                   <svg viewBox="0 0 100 100">
                     <circle class="ring-bg" cx="50" cy="50" r="40"></circle>
-                    <circle id="ring-daily" class="ring-fg" cx="50" cy="50" r="40" stroke="#111827" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                    <circle id="ring-daily" class="ring-fg" cx="50" cy="50" r="40" stroke="var(--ink-primary)" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
                   </svg>
                   <div class="ring-center"><span id="daily-progress-text">0/30</span></div>
                 </div>
@@ -189,43 +292,87 @@
             </div>
           </div>
 
+          <!-- 4-Card KPI Strip -->
           <div class="kpi-grid">
             <div class="kpi-card">
-              <div class="kpi-lbl">Total Questions</div>
+              <div class="kpi-top">
+                <div class="kpi-lbl">Total Questions</div>
+                <span class="kpi-tag">Live Bank</span>
+              </div>
               <div class="kpi-val" id="kpi-total">0</div>
               <div class="kpi-sub" id="kpi-total-sub">5 Courses + COC Exams</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-lbl">Overall Accuracy</div>
-              <div class="kpi-val" id="kpi-accuracy">—</div>
+              <div class="kpi-top">
+                <div class="kpi-lbl">Overall Accuracy</div>
+                <span class="kpi-tag kpi-tag-teal" id="kpi-accuracy-badge">Calibrating</span>
+              </div>
+              <div class="kpi-val" id="kpi-accuracy">&mdash;</div>
               <div class="kpi-sub">Across answered items</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-lbl">Mistake Log Due</div>
+              <div class="kpi-top">
+                <div class="kpi-lbl">Mistake Log Due</div>
+                <span class="kpi-tag kpi-tag-amber">SM-2</span>
+              </div>
               <div class="kpi-val" id="kpi-mistakes">0</div>
               <div class="kpi-sub">Spaced repetition queue</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-lbl">Best Streak</div>
+              <div class="kpi-top">
+                <div class="kpi-lbl">Best Streak</div>
+                <span class="kpi-tag kpi-tag-emerald">Record</span>
+              </div>
               <div class="kpi-val" id="kpi-best-streak">0</div>
               <div class="kpi-sub">Consecutive correct</div>
             </div>
           </div>
 
+          <!-- 12-Week Study Consistency Heatmap -->
+          <div class="panel-card heatmap-card">
+            <div class="heatmap-head">
+              <div>
+                <h3 class="section-title">12-Week Revision Activity</h3>
+                <p class="section-sub" id="heatmap-summary">Your daily clinical question cadence over the past 84 days</p>
+              </div>
+              <div class="heatmap-legend" aria-label="Activity intensity legend">
+                <span>Less</span>
+                <span class="hm-cell hm-l0"></span>
+                <span class="hm-cell hm-l1"></span>
+                <span class="hm-cell hm-l2"></span>
+                <span class="hm-cell hm-l3"></span>
+                <span class="hm-cell hm-l4"></span>
+                <span>More</span>
+              </div>
+            </div>
+            <div class="heatmap-scroll">
+              <div id="study-heatmap-grid" class="heatmap-grid" role="grid" aria-label="84-day study activity heatmap"></div>
+            </div>
+            <div id="heatmap-tooltip" class="heatmap-tooltip" aria-hidden="true"></div>
+          </div>
+
+          <!-- 5 Core AAU Courses Mastery Matrix -->
           <div class="section-head">
             <div>
               <h3 class="section-title">5 Core AAU Clinical Pharmacy Courses</h3>
-              <p class="section-sub">Select any course to practise its filtered question bank</p>
+              <p class="section-sub">Select any course to practise its filtered question bank or launch a targeted block</p>
             </div>
-            <button class="btn btn-secondary btn-sm" onclick="app.resetProgressPrompt()">Reset Progress</button>
+            <div class="section-actions">
+              <button class="btn btn-secondary btn-sm" onclick="app.exportProgress()">Export Backup</button>
+              <label class="btn btn-secondary btn-sm file-import-label">
+                Import Backup
+                <input type="file" id="import-progress-input" accept=".json" onchange="app.importProgress(event)" hidden />
+              </label>
+              <button class="btn btn-ghost-danger btn-sm" onclick="app.resetProgressPrompt()">Reset Progress</button>
+            </div>
           </div>
 
           <div id="dashboard-courses-grid" class="courses-list-card"></div>
 
-          <!-- AMBOSS-Style Live Percentile Bell Curve + Focused Modes -->
+          <!-- Analytics Row: Bell Curve + Weak Topics Radar -->
           <div class="analytics-row">
             <div class="panel-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div class="panel-card-head">
                 <div>
                   <h3 class="section-title">Cohort Percentile Projection</h3>
                   <p class="section-sub" id="bell-percentile-label">Answer questions to plot your projected standing</p>
@@ -236,8 +383,8 @@
                 <svg class="bell-curve-svg" viewBox="0 0 360 120" preserveAspectRatio="none">
                   <defs>
                     <linearGradient id="bellTealGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.32" />
-                      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.02" />
+                      <stop offset="0%" stop-color="#0d9488" stop-opacity="0.30" />
+                      <stop offset="100%" stop-color="#0d9488" stop-opacity="0.02" />
                     </linearGradient>
                   </defs>
                   <path class="bell-curve-area" d="M 10,112 C 65,112 95,98 130,52 C 155,18 170,10 180,10 C 190,10 205,18 230,52 C 265,98 295,112 350,112 Z" />
@@ -254,31 +401,41 @@
             </div>
 
             <div class="panel-card">
-              <h3 class="section-title">Topic Performance Radar</h3>
-              <p class="section-sub">Lowest accuracy topics surface automatically</p>
-              <div id="weak-topics-list" style="margin-top:14px;"></div>
+              <div class="panel-card-head">
+                <div>
+                  <h3 class="section-title">Topic Performance Radar</h3>
+                  <p class="section-sub">Lowest accuracy topics surface automatically</p>
+                </div>
+                <span class="tag-badge neutral">Auto-ranked</span>
+              </div>
+              <div id="weak-topics-list" class="weak-topics-wrap"></div>
             </div>
           </div>
 
+          <!-- Focused Revision Modes -->
           <div class="panel-card">
             <h3 class="section-title">Focused Revision Modes</h3>
-            <p class="section-sub">Jump directly into high-yield subsets</p>
-            <div class="quick-actions-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+            <p class="section-sub">Jump directly into high-yield clinical subsets</p>
+            <div class="quick-actions-grid">
               <button class="quick-tile" onclick="app.openFilteredQBank('all', 'aau')">
+                <span class="quick-tile-kicker">Ethiopia</span>
                 <div class="quick-tile-title">Ethiopian STG &amp; EFDA</div>
                 <div class="quick-tile-sub">STG 4th Ed, IMNCI &amp; Proclamation 1112/2019</div>
               </button>
               <button class="quick-tile" onclick="app.navigate('coc')">
+                <span class="quick-tile-kicker">Licensure</span>
                 <div class="quick-tile-title">COC &amp; Exit Exams</div>
                 <div class="quick-tile-sub">30 imported Ethiopian pharmacy papers</div>
               </button>
               <button class="quick-tile" onclick="app.openFilteredQBank('all', 'incorrect')">
+                <span class="quick-tile-kicker">Targeted</span>
                 <div class="quick-tile-title">Incorrect Questions</div>
                 <div class="quick-tile-sub">Re-attempt missed clinical vignettes</div>
               </button>
               <button class="quick-tile" onclick="app.openFilteredQBank('all', 'flagged')">
+                <span class="quick-tile-kicker">Bookmarks</span>
                 <div class="quick-tile-title">Flagged Questions</div>
-                <div class="quick-tile-sub">Bookmarked items for review</div>
+                <div class="quick-tile-sub">Saved items for pre-exam review</div>
               </button>
             </div>
           </div>
@@ -286,6 +443,22 @@
 
         <!-- 2. QUESTION BANK -->
         <section id="view-qbank" class="view-section">
+          <!-- Session Telemetry Ribbon -->
+          <div class="session-ribbon" id="qbank-session-ribbon">
+            <div class="session-ribbon-metrics">
+              <div class="s-metric"><span class="s-lbl">Session</span><strong id="session-answered-val">0</strong></div>
+              <div class="s-metric"><span class="s-lbl">Accuracy</span><strong id="session-acc-val">&mdash;</strong></div>
+              <div class="s-metric"><span class="s-lbl">Avg Pace</span><strong id="session-pace-val">&mdash;</strong></div>
+            </div>
+            <div class="session-ribbon-track">
+              <div class="session-ribbon-fill" id="qbank-progress-fill" style="width:0%"></div>
+            </div>
+            <div class="session-ribbon-hint">
+              <span class="hint-chip">Select stem text to highlight</span>
+              <span class="hint-chip">Right-click option to strike</span>
+            </div>
+          </div>
+
           <div class="qbank-toolbar">
             <div id="qbank-course-pills" class="course-pills-row"></div>
             <div class="filters-controls-row">
@@ -298,6 +471,7 @@
                 <option value="unseen">Unseen Only</option>
                 <option value="incorrect">Incorrect Only</option>
                 <option value="flagged">Flagged Only</option>
+                <option value="guessed">Lucky Guesses / Low Confidence</option>
                 <option value="aau">AAU / Ethiopian STG / EFDA</option>
               </select>
               <select id="qbank-mode" class="select-control" aria-label="Study mode">
@@ -312,19 +486,35 @@
             <div id="qbank-stage" class="question-stage"></div>
 
             <aside class="nav-rail">
-              <h3 class="rail-title">Question Navigator</h3>
-              <p class="rail-sub" id="rail-counter">0 of 0 matching</p>
+              <div class="rail-header-row">
+                <div>
+                  <h3 class="rail-title">Question Navigator</h3>
+                  <p class="rail-sub" id="rail-counter">0 of 0 matching</p>
+                </div>
+              </div>
+              <div class="rail-mini-tabs" role="tablist" aria-label="Navigator filter">
+                <button class="rail-tab active" data-rail-filter="all" onclick="app.setRailFilter('qbank','all',this)">All</button>
+                <button class="rail-tab" data-rail-filter="unseen" onclick="app.setRailFilter('qbank','unseen',this)">New</button>
+                <button class="rail-tab" data-rail-filter="incorrect" onclick="app.setRailFilter('qbank','incorrect',this)">Missed</button>
+                <button class="rail-tab" data-rail-filter="flagged" onclick="app.setRailFilter('qbank','flagged',this)">Flag</button>
+              </div>
               <div class="jump-row">
                 <input id="jump-input" class="input-control" type="number" min="1" placeholder="Jump to #..." />
                 <button class="btn btn-secondary btn-sm" onclick="app.jumpToQuestion()">Go</button>
               </div>
               <div id="nav-grid" class="nav-grid"></div>
+              <div class="rail-legend">
+                <span><i class="lg-dot lg-correct"></i>Correct</span>
+                <span><i class="lg-dot lg-wrong"></i>Missed</span>
+                <span><i class="lg-dot lg-flag"></i>Flagged</span>
+              </div>
               <div class="shortcuts-hint">
                 <span><span class="kbd">1-4</span> Answer</span>
                 <span><span class="kbd">N</span> Next</span>
                 <span><span class="kbd">P</span> Prev</span>
                 <span><span class="kbd">F</span> Flag</span>
                 <span><span class="kbd">L</span> Labs</span>
+                <span><span class="kbd">?</span> Keys</span>
               </div>
             </aside>
           </div>
@@ -337,7 +527,7 @@
               <h2 class="section-title">Ethiopian Pharmacy COC &amp; Exit Exams</h2>
               <p class="section-sub" id="coc-subtitle">Loading your imported COC, EHPLE &amp; Exit Exam papers...</p>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div class="section-actions">
               <button class="btn btn-primary btn-sm" onclick="app.startCocTimedMock()">Timed Mock from Selected Paper</button>
               <button class="btn btn-secondary btn-sm" onclick="app.shuffleCocPool()">Shuffle</button>
             </div>
@@ -346,7 +536,7 @@
           <div class="qbank-toolbar">
             <div id="coc-category-pills" class="course-pills-row"></div>
             <div class="filters-controls-row">
-              <select id="coc-exam-select" class="select-control" style="max-width:340px;" aria-label="Select exam paper">
+              <select id="coc-exam-select" class="select-control coc-paper-select" aria-label="Select exam paper">
                 <option value="all">All Exam Papers</option>
               </select>
               <input id="coc-search" class="input-control search-box" type="search" placeholder="Search COC &amp; Exit Exam questions..." />
@@ -365,6 +555,12 @@
             <aside class="nav-rail">
               <h3 class="rail-title">COC Navigator</h3>
               <p class="rail-sub" id="coc-rail-counter">0 of 0 matching</p>
+              <div class="rail-mini-tabs" role="tablist" aria-label="COC navigator filter">
+                <button class="rail-tab active" data-rail-filter="all" onclick="app.setRailFilter('coc','all',this)">All</button>
+                <button class="rail-tab" data-rail-filter="unseen" onclick="app.setRailFilter('coc','unseen',this)">New</button>
+                <button class="rail-tab" data-rail-filter="incorrect" onclick="app.setRailFilter('coc','incorrect',this)">Missed</button>
+                <button class="rail-tab" data-rail-filter="flagged" onclick="app.setRailFilter('coc','flagged',this)">Flag</button>
+              </div>
               <div class="jump-row">
                 <input id="coc-jump-input" class="input-control" type="number" min="1" placeholder="Jump to #..." />
                 <button class="btn btn-secondary btn-sm" onclick="app.jumpToCocQuestion()">Go</button>
@@ -393,27 +589,54 @@
 
             <div class="mock-presets-grid">
               <div class="mock-card">
-                <span class="tag-badge">Quick Sprint</span>
+                <div class="mock-card-top">
+                  <span class="tag-badge">Quick Sprint</span>
+                  <span class="mock-time-chip">20 min</span>
+                </div>
                 <h3 class="section-title">20-Question Sprint</h3>
-                <p class="section-sub" style="margin-bottom:8px;">Balanced across all 5 courses • 20 minutes.</p>
-                <button class="btn btn-primary" style="margin-top:auto" onclick="app.startMock(20, 20, 'all')">Start 20Q Mock</button>
+                <p class="section-sub">Balanced across all 5 AAU courses at 1 minute per clinical vignette.</p>
+                <div class="mock-meta-list">
+                  <span>All 5 Courses</span>
+                  <span>Strict Exam Mode</span>
+                </div>
+                <button class="btn btn-primary mock-launch-btn" onclick="app.startMock(20, 20, 'all')">Start 20Q Mock</button>
               </div>
-              <div class="mock-card">
-                <span class="tag-badge aau">Exam Block</span>
+
+              <div class="mock-card mock-card-featured">
+                <div class="mock-card-top">
+                  <span class="tag-badge aau">Exam Block</span>
+                  <span class="mock-time-chip">50 min</span>
+                </div>
                 <h3 class="section-title">50-Question Clinical Block</h3>
-                <p class="section-sub" style="margin-bottom:8px;">AAU 5-course clinical mix • 50 minutes.</p>
-                <button class="btn btn-emerald" style="margin-top:auto" onclick="app.startMock(50, 50, 'all')">Start 50Q Mock</button>
+                <p class="section-sub">High-yield AAU 5-course clinical mix calibrated to licensure pace.</p>
+                <div class="mock-meta-list">
+                  <span>50 Vignettes</span>
+                  <span>Full Breakdown</span>
+                </div>
+                <button class="btn btn-emerald mock-launch-btn" onclick="app.startMock(50, 50, 'all')">Start 50Q Mock</button>
               </div>
+
               <div class="mock-card">
-                <span class="tag-badge neutral">Full Simulation</span>
+                <div class="mock-card-top">
+                  <span class="tag-badge neutral">Full Simulation</span>
+                  <span class="mock-time-chip">100 min</span>
+                </div>
                 <h3 class="section-title">100-Question Full Mock</h3>
-                <p class="section-sub" style="margin-bottom:8px;">Endurance licensure simulation • 100 minutes.</p>
-                <button class="btn btn-primary" style="margin-top:auto" onclick="app.startMock(100, 100, 'all')">Start 100Q Mock</button>
+                <p class="section-sub">Complete endurance licensure simulation with per-course score telemetry.</p>
+                <div class="mock-meta-list">
+                  <span>100 Vignettes</span>
+                  <span>70% Pass Benchmark</span>
+                </div>
+                <button class="btn btn-primary mock-launch-btn" onclick="app.startMock(100, 100, 'all')">Start 100Q Mock</button>
               </div>
+
               <div class="mock-card">
-                <span class="tag-badge neutral">Custom</span>
+                <div class="mock-card-top">
+                  <span class="tag-badge neutral">Custom</span>
+                  <span class="mock-time-chip">Flexible</span>
+                </div>
                 <h3 class="section-title">Single-Course Mock</h3>
-                <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="mock-custom-controls">
                   <select id="custom-mock-course" class="select-control">
                     <option value="pharmacology">Pharmacology</option>
                     <option value="therapeutics">Integrated Therapeutics</option>
@@ -427,7 +650,7 @@
                     <option value="60">60 Questions (60 min)</option>
                   </select>
                 </div>
-                <button class="btn btn-secondary" style="margin-top:auto" onclick="app.startCustomMock()">Launch Custom Mock</button>
+                <button class="btn btn-secondary mock-launch-btn" onclick="app.startCustomMock()">Launch Custom Mock</button>
               </div>
             </div>
           </div>
@@ -441,9 +664,9 @@
           <div class="section-head">
             <div>
               <h2 class="section-title">Exam Clues &amp; Clinchers</h2>
-              <p class="section-sub">High-yield facts and exam clues rated by confidence</p>
+              <p class="section-sub">High-yield clinical facts and exam clues rated by mastery confidence</p>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div class="section-actions">
               <select id="clincher-course-filter" class="select-control" onchange="app.renderClinchers()">
                 <option value="all">All 5 Courses</option>
                 <option value="pharmacology">Pharmacology</option>
@@ -462,7 +685,7 @@
             </div>
           </div>
           <div id="clinchers-grid" class="clinchers-grid"></div>
-          <div style="text-align:center;margin-top:18px;">
+          <div class="load-more-wrap">
             <button id="clinchers-more-btn" class="btn btn-secondary" onclick="app.loadMoreClinchers()" style="display:none;">Load More Clinchers</button>
           </div>
         </section>
@@ -471,8 +694,8 @@
         <section id="view-mistakes" class="view-section">
           <div class="section-head">
             <div>
-              <h2 class="section-title">Mistake Log &amp; Flashcards</h2>
-              <p class="section-sub">Missed questions converted automatically into spaced-repetition flashcards</p>
+              <h2 class="section-title">Mistake Log &amp; SM-2 Flashcards</h2>
+              <p class="section-sub">Missed questions converted automatically into 3D spaced-repetition flashcards (Space to flip, 1-4 to grade)</p>
             </div>
             <div id="mistake-stats-pill" class="tag-badge neutral">0 due</div>
           </div>
@@ -498,27 +721,58 @@
     <div class="cmdk-dialog" role="dialog" aria-label="Quick Command Palette">
       <div class="cmdk-input-wrap">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="cmdk-input" class="cmdk-input" type="text" placeholder="Jump to course, COC paper, calculator, or view..." autocomplete="off" />
+        <input id="cmdk-input" class="cmdk-input" type="text" placeholder="Jump to course, COC paper, calculator, theme, or view..." autocomplete="off" />
         <span class="kbd">ESC</span>
       </div>
       <div id="cmdk-results" class="cmdk-results"></div>
     </div>
   </div>
 
-  <!-- Slide-Over Lab Values & Interactive Clinical Calculators Drawer -->
+  <!-- Keyboard Shortcuts Cheat Sheet Modal (?) -->
+  <div id="shortcuts-backdrop" class="modal-backdrop" onclick="if(event.target===this) app.closeShortcutsModal()">
+    <div class="modal-dialog shortcuts-dialog" role="dialog" aria-label="Keyboard Shortcuts">
+      <div class="modal-head">
+        <div>
+          <h3 class="section-title">Studio Keyboard Shortcuts</h3>
+          <p class="section-sub">Navigate vignettes, flashcards, and clinical references without leaving the keyboard</p>
+        </div>
+        <button class="icon-btn" onclick="app.closeShortcutsModal()">Close</button>
+      </div>
+      <div class="shortcuts-columns">
+        <div class="shortcut-group">
+          <h4>Question Workbench</h4>
+          <div class="shortcut-row"><span>Select option A–D</span><span class="kbd-pair"><kbd class="kbd-cap">1</kbd>–<kbd class="kbd-cap">4</kbd></span></div>
+          <div class="shortcut-row"><span>Next question</span><kbd class="kbd-cap">N</kbd></div>
+          <div class="shortcut-row"><span>Previous question</span><kbd class="kbd-cap">P</kbd></div>
+          <div class="shortcut-row"><span>Flag / bookmark</span><kbd class="kbd-cap">F</kbd></div>
+          <div class="shortcut-row"><span>Strike option A–D</span><span class="kbd-pair">Right-click</span></div>
+        </div>
+        <div class="shortcut-group">
+          <h4>Studio &amp; Reference</h4>
+          <div class="shortcut-row"><span>Command palette</span><span class="kbd-pair"><kbd class="kbd-cap">Ctrl</kbd><kbd class="kbd-cap">K</kbd></span></div>
+          <div class="shortcut-row"><span>Labs &amp; Calculators</span><kbd class="kbd-cap">L</kbd></div>
+          <div class="shortcut-row"><span>Focus / Zen mode</span><kbd class="kbd-cap">Z</kbd></div>
+          <div class="shortcut-row"><span>Collapse sidebar</span><kbd class="kbd-cap">[</kbd></div>
+          <div class="shortcut-row"><span>Flashcard flip / grade</span><span class="kbd-pair"><kbd class="kbd-cap">Space</kbd> / <kbd class="kbd-cap">1</kbd>–<kbd class="kbd-cap">4</kbd></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Lab Values & 6 Interactive Clinical Calculators Drawer -->
   <div id="drawer-backdrop" class="drawer-backdrop" onclick="app.closeLabDrawer()"></div>
   <aside id="lab-drawer" class="lab-drawer" aria-label="Clinical Lab Values and Calculators">
     <div class="drawer-head">
       <div>
         <h3 class="section-title">Clinical Reference &amp; Calculators</h3>
-        <div style="font-size:12px;color:var(--text-muted);">Press <span class="kbd">L</span> anytime to toggle</div>
+        <div class="drawer-head-sub">Press <span class="kbd">L</span> anytime to toggle</div>
       </div>
       <button class="icon-btn" onclick="app.closeLabDrawer()">Close</button>
     </div>
 
     <div class="drawer-tabs">
       <button id="drawer-tab-labs" class="drawer-tab-btn active" onclick="app.switchDrawerTab('labs')">Normal Labs &amp; TDM</button>
-      <button id="drawer-tab-calc" class="drawer-tab-btn" onclick="app.switchDrawerTab('calc')">Pharmacy Calculators</button>
+      <button id="drawer-tab-calc" class="drawer-tab-btn" onclick="app.switchDrawerTab('calc')">6 Pharmacy Calculators</button>
     </div>
 
     <div id="drawer-pane-labs" class="drawer-body">
@@ -622,7 +876,10 @@
 
     <div id="drawer-pane-calc" class="drawer-body" style="display:none;">
       <div class="calc-card">
-        <div class="calc-card-title">Cockcroft-Gault Creatinine Clearance</div>
+        <div class="calc-card-head">
+          <div class="calc-card-title">Cockcroft-Gault Creatinine Clearance</div>
+          <span id="cg-badge" class="calc-status-badge status-ok">Normal / Mild</span>
+        </div>
         <div class="calc-grid">
           <div class="calc-field"><label>Age (yrs)</label><input id="cg-age" class="input-control" type="number" value="55" oninput="app.calcCrCl()" /></div>
           <div class="calc-field"><label>Weight (kg)</label><input id="cg-wt" class="input-control" type="number" value="70" oninput="app.calcCrCl()" /></div>
@@ -633,7 +890,10 @@
       </div>
 
       <div class="calc-card">
-        <div class="calc-card-title">Corrected Phenytoin (Winter-Tozer)</div>
+        <div class="calc-card-head">
+          <div class="calc-card-title">Corrected Phenytoin (Winter-Tozer)</div>
+          <span id="ph-badge" class="calc-status-badge status-ok">Therapeutic</span>
+        </div>
         <div class="calc-grid">
           <div class="calc-field"><label>Measured Level (mcg/mL)</label><input id="ph-lvl" class="input-control" type="number" step="0.5" value="8.0" oninput="app.calcPhenytoin()" /></div>
           <div class="calc-field"><label>Albumin (g/dL)</label><input id="ph-alb" class="input-control" type="number" step="0.1" value="2.2" oninput="app.calcPhenytoin()" /></div>
@@ -642,25 +902,69 @@
       </div>
 
       <div class="calc-card">
-        <div class="calc-card-title">Albumin-Corrected Calcium</div>
+        <div class="calc-card-head">
+          <div class="calc-card-title">Albumin-Corrected Calcium</div>
+          <span id="ca-badge" class="calc-status-badge status-ok">Normocalcemic</span>
+        </div>
         <div class="calc-grid">
           <div class="calc-field"><label>Measured Ca (mg/dL)</label><input id="ca-lvl" class="input-control" type="number" step="0.1" value="7.8" oninput="app.calcCalcium()" /></div>
           <div class="calc-field"><label>Albumin (g/dL)</label><input id="ca-alb" class="input-control" type="number" step="0.1" value="2.5" oninput="app.calcCalcium()" /></div>
         </div>
         <div class="calc-result"><span>Corrected Ca&#xB2;&#x207A;</span><span id="ca-out">9.0 mg/dL</span></div>
       </div>
+
+      <div class="calc-card">
+        <div class="calc-card-head">
+          <div class="calc-card-title">DILI R-Ratio (Hepatotoxicity Pattern)</div>
+          <span id="dili-badge" class="calc-status-badge status-warn">Hepatocellular</span>
+        </div>
+        <div class="calc-grid">
+          <div class="calc-field"><label>ALT (U/L)</label><input id="dili-alt" class="input-control" type="number" value="420" oninput="app.calcDiliR()" /></div>
+          <div class="calc-field"><label>ALT ULN (U/L)</label><input id="dili-alt-uln" class="input-control" type="number" value="56" oninput="app.calcDiliR()" /></div>
+          <div class="calc-field"><label>ALP (U/L)</label><input id="dili-alp" class="input-control" type="number" value="180" oninput="app.calcDiliR()" /></div>
+          <div class="calc-field"><label>ALP ULN (U/L)</label><input id="dili-alp-uln" class="input-control" type="number" value="147" oninput="app.calcDiliR()" /></div>
+        </div>
+        <div class="calc-result"><span>Calculated R-Ratio</span><span id="dili-out">6.12</span></div>
+      </div>
+
+      <div class="calc-card">
+        <div class="calc-card-head">
+          <div class="calc-card-title">Anion Gap &amp; Albumin-Corrected AG</div>
+          <span id="ag-badge" class="calc-status-badge status-ok">Normal AG</span>
+        </div>
+        <div class="calc-grid">
+          <div class="calc-field"><label>Na&#x207A; (mEq/L)</label><input id="ag-na" class="input-control" type="number" value="140" oninput="app.calcAnionGap()" /></div>
+          <div class="calc-field"><label>Cl&#x207B; (mEq/L)</label><input id="ag-cl" class="input-control" type="number" value="104" oninput="app.calcAnionGap()" /></div>
+          <div class="calc-field"><label>HCO&#x2083;&#x207B; (mEq/L)</label><input id="ag-hco3" class="input-control" type="number" value="24" oninput="app.calcAnionGap()" /></div>
+          <div class="calc-field"><label>Albumin (g/dL)</label><input id="ag-alb" class="input-control" type="number" step="0.1" value="4.0" oninput="app.calcAnionGap()" /></div>
+        </div>
+        <div class="calc-result"><span>AG / Corrected AG</span><span id="ag-out">12.0 / 12.0 mEq/L</span></div>
+      </div>
+
+      <div class="calc-card">
+        <div class="calc-card-head">
+          <div class="calc-card-title">Ideal &amp; Adjusted Body Weight (Devine)</div>
+          <span id="ibw-badge" class="calc-status-badge status-ok">Standard</span>
+        </div>
+        <div class="calc-grid">
+          <div class="calc-field"><label>Height (cm)</label><input id="ibw-ht" class="input-control" type="number" value="175" oninput="app.calcIBW()" /></div>
+          <div class="calc-field"><label>Actual Wt (kg)</label><input id="ibw-wt" class="input-control" type="number" value="88" oninput="app.calcIBW()" /></div>
+          <div class="calc-field"><label>Sex</label><select id="ibw-sex" class="select-control" onchange="app.calcIBW()"><option value="m">Male</option><option value="f">Female</option></select></div>
+        </div>
+        <div class="calc-result"><span>IBW / AdjBW</span><span id="ibw-out">70.5 kg / 77.5 kg</span></div>
+      </div>
     </div>
   </aside>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Offline-Ready Question Shards -->
-  <script src="data/pharmacology.js?v=8"></script>
-  <script src="data/therapeutics.js?v=8"></script>
-  <script src="data/ipp.js?v=8"></script>
-  <script src="data/analysis.js?v=8"></script>
-  <script src="data/law_ethics.js?v=8"></script>
-  <script src="data/coc_exams.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <!-- Offline-Ready Question Shards (Untouched) -->
+  <script src="data/pharmacology.js?v=9"></script>
+  <script src="data/therapeutics.js?v=9"></script>
+  <script src="data/ipp.js?v=9"></script>
+  <script src="data/analysis.js?v=9"></script>
+  <script src="data/law_ethics.js?v=9"></script>
+  <script src="data/coc_exams.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>

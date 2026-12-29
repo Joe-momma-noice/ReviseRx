@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ReviseRx v7 — Interactive Clinical Pharmacy Engine
+   ReviseRx v9 — Editorial Clinical Studio Engine
    ========================================================================== */
 
 const COURSES = [
@@ -115,6 +115,20 @@ class ReviseRxApp {
 
     this.qSeconds = 0;
     this.qTimerHandle = null;
+
+    // v9 Editorial Clinical Studio state
+    this.sessionAnswered = 0;
+    this.sessionCorrect = 0;
+    this.sessionTotalSec = 0;
+    this.pomoPresets = [25, 50, 5];
+    this.pomoPresetIdx = 0;
+    this.pomoTotalSec = 25 * 60;
+    this.pomoRemaining = 25 * 60;
+    this.pomoRunning = false;
+    this.pomoHandle = null;
+    this.audioCtx = null;
+    this.activeHighlightQId = null;
+    this.activeHighlightText = '';
   }
 
   defaultState() {
@@ -132,7 +146,12 @@ class ReviseRxApp {
       notes: {},
       mistakes: {},
       clinchers: {},
-      curriculum: {}
+      curriculum: {},
+      confidence: {},
+      highlights: {},
+      noteTags: {},
+      sidebarCollapsed: false,
+      soundEnabled: false
     };
   }
 
@@ -162,9 +181,13 @@ class ReviseRxApp {
     this.applyTheme();
     this.applyFontSize();
     this.applyFocusMode();
+    this.applySidebarCollapse();
+    this.applySoundToggle();
+    this.renderPomodoroUI();
     await this.loadQuestionShards();
     await this.loadCocShard();
     this.bindEvents();
+    this.bindV9Events();
     this.refreshAllHeaderBadges();
     this.renderCountdown();
     this.renderDashboard();
@@ -174,6 +197,9 @@ class ReviseRxApp {
     this.calcCrCl();
     this.calcPhenytoin();
     this.calcCalcium();
+    this.calcDiliR();
+    this.calcAnionGap();
+    this.calcIBW();
     this.startQuestionStopwatch();
   }
 
@@ -350,19 +376,49 @@ class ReviseRxApp {
      Interactive Controls: Theme, Font Size, Focus Mode, Countdown, Cmd+K
      ======================================================================== */
   applyTheme() {
-    document.documentElement.setAttribute('data-theme', this.state.theme);
+    const t = ['light', 'sepia', 'dark', 'amoled'].includes(this.state.theme) ? this.state.theme : 'light';
+    this.state.theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    document.querySelectorAll('[data-theme-pick]').forEach(el => {
+      el.classList.toggle('active', el.dataset.themePick === t);
+    });
+    document.querySelectorAll('[data-theme-opt]').forEach(el => {
+      el.classList.toggle('active', el.dataset.themeOpt === t);
+    });
     const btn = document.getElementById('theme-toggle-btn');
     if (btn) {
-      btn.innerHTML = this.state.theme === 'dark'
-        ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
-        : '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      const isDark = t === 'dark' || t === 'amoled';
+      btn.innerHTML = isDark
+        ? '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+        : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>';
     }
   }
 
-  toggleTheme() {
-    this.state.theme = this.state.theme === 'dark' ? 'light' : 'dark';
+  setTheme(themeName) {
+    this.state.theme = themeName;
     this.saveState();
     this.applyTheme();
+    this.closeThemeMenu();
+    this.playTone('click');
+    const labels = { light: 'Paper Light', sepia: 'Reading Sepia', dark: 'Night Ward', amoled: 'AMOLED Focus' };
+    this.toast(`Theme: ${labels[themeName] || themeName}`);
+  }
+
+  toggleTheme() {
+    const order = ['light', 'sepia', 'dark', 'amoled'];
+    const idx = order.indexOf(this.state.theme || 'light');
+    this.setTheme(order[(idx + 1) % order.length]);
+  }
+
+  toggleThemeMenu(ev) {
+    if (ev) ev.stopPropagation();
+    const pop = document.getElementById('theme-popover');
+    if (pop) pop.classList.toggle('open');
+  }
+
+  closeThemeMenu() {
+    const pop = document.getElementById('theme-popover');
+    if (pop) pop.classList.remove('open');
   }
 
   applyFontSize() {
@@ -482,7 +538,12 @@ class ReviseRxApp {
       if (!qbActive && !cocActive) return;
       this.qSeconds++;
       const el = document.getElementById(qbActive ? 'qb-stopwatch' : 'coc-stopwatch');
-      if (el) el.textContent = this.formatTime(this.qSeconds);
+      if (el) {
+        el.textContent = this.formatTime(this.qSeconds);
+        const paceCls = this.qSeconds >= 90 ? 'pace-alert' : (this.qSeconds >= 45 ? 'pace-warn' : 'pace-calm');
+        el.classList.remove('pace-calm', 'pace-warn', 'pace-alert');
+        el.classList.add(paceCls);
+      }
     }, 1000);
   }
 
@@ -524,6 +585,13 @@ class ReviseRxApp {
     calcBtn.classList.toggle('active', isCalc);
   }
 
+  setCalcBadge(id, text, tone) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = `calc-status-badge status-${tone}`;
+  }
+
   calcCrCl() {
     const age = parseFloat(document.getElementById('cg-age')?.value) || 0;
     const wt = parseFloat(document.getElementById('cg-wt')?.value) || 0;
@@ -531,8 +599,11 @@ class ReviseRxApp {
     const sex = parseFloat(document.getElementById('cg-sex')?.value) || 1;
     const out = document.getElementById('cg-out');
     if (!out || scr <= 0) return;
-    const val = (((140 - age) * wt) / (72 * scr)) * sex;
-    out.textContent = `${Math.max(0, val).toFixed(1)} mL/min`;
+    const val = Math.max(0, (((140 - age) * wt) / (72 * scr)) * sex);
+    out.textContent = `${val.toFixed(1)} mL/min`;
+    if (val >= 60) this.setCalcBadge('cg-badge', 'Normal / Mild', 'ok');
+    else if (val >= 30) this.setCalcBadge('cg-badge', 'Renal Adjust (Mod)', 'warn');
+    else this.setCalcBadge('cg-badge', 'Severe (<30)', 'alert');
   }
 
   calcPhenytoin() {
@@ -543,6 +614,9 @@ class ReviseRxApp {
     const denom = 0.2 * alb + 0.1;
     const val = denom > 0 ? lvl / denom : 0;
     out.textContent = `${val.toFixed(1)} mcg/mL`;
+    if (val < 10) this.setCalcBadge('ph-badge', 'Subtherapeutic', 'warn');
+    else if (val <= 20) this.setCalcBadge('ph-badge', 'Therapeutic (10–20)', 'ok');
+    else this.setCalcBadge('ph-badge', 'Supratherapeutic', 'alert');
   }
 
   calcCalcium() {
@@ -552,11 +626,71 @@ class ReviseRxApp {
     if (!out) return;
     const val = ca + 0.8 * (4.0 - alb);
     out.textContent = `${val.toFixed(2)} mg/dL`;
+    if (val < 8.5) this.setCalcBadge('ca-badge', 'Hypocalcemia', 'warn');
+    else if (val <= 10.5) this.setCalcBadge('ca-badge', 'Normocalcemic', 'ok');
+    else this.setCalcBadge('ca-badge', 'Hypercalcemia', 'alert');
+  }
+
+  calcDiliR() {
+    const alt = parseFloat(document.getElementById('dili-alt')?.value) || 0;
+    const altUln = parseFloat(document.getElementById('dili-alt-uln')?.value) || 56;
+    const alp = parseFloat(document.getElementById('dili-alp')?.value) || 0;
+    const alpUln = parseFloat(document.getElementById('dili-alp-uln')?.value) || 147;
+    const out = document.getElementById('dili-out');
+    if (!out) return;
+    if (alt <= 0 || alp <= 0 || altUln <= 0 || alpUln <= 0) { out.textContent = '—'; return; }
+    const r = (alt / altUln) / (alp / alpUln);
+    out.textContent = r.toFixed(2);
+    if (r >= 5) this.setCalcBadge('dili-badge', 'Hepatocellular (R≥5)', 'alert');
+    else if (r <= 2) this.setCalcBadge('dili-badge', 'Cholestatic (R≤2)', 'warn');
+    else this.setCalcBadge('dili-badge', 'Mixed (2–5)', 'ok');
+  }
+
+  calcAnionGap() {
+    const na = parseFloat(document.getElementById('ag-na')?.value) || 0;
+    const cl = parseFloat(document.getElementById('ag-cl')?.value) || 0;
+    const hco3 = parseFloat(document.getElementById('ag-hco3')?.value) || 0;
+    const alb = parseFloat(document.getElementById('ag-alb')?.value) || 4.0;
+    const out = document.getElementById('ag-out');
+    if (!out) return;
+    if (na <= 0) { out.textContent = '—'; return; }
+    const ag = na - (cl + hco3);
+    const corr = ag + 2.5 * (4.0 - alb);
+    out.textContent = `${ag.toFixed(1)} / ${corr.toFixed(1)} mEq/L`;
+    if (corr > 12) this.setCalcBadge('ag-badge', 'High AG (HAGMA)', 'alert');
+    else if (corr >= 8) this.setCalcBadge('ag-badge', 'Normal AG', 'ok');
+    else this.setCalcBadge('ag-badge', 'Low AG', 'warn');
+  }
+
+  calcIBW() {
+    const ht = parseFloat(document.getElementById('ibw-ht')?.value) || 0;
+    const wt = parseFloat(document.getElementById('ibw-wt')?.value) || 0;
+    const sex = document.getElementById('ibw-sex')?.value || 'm';
+    const out = document.getElementById('ibw-out');
+    if (!out) return;
+    if (ht <= 100) { out.textContent = '—'; return; }
+    const inches = ht / 2.54;
+    const over60 = Math.max(0, inches - 60);
+    const ibw = (sex === 'm' ? 50 : 45.5) + 2.3 * over60;
+    const adj = ibw + 0.4 * (wt - ibw);
+    out.textContent = `${ibw.toFixed(1)} kg / ${adj.toFixed(1)} kg`;
+    if (wt > ibw * 1.2) this.setCalcBadge('ibw-badge', 'Use AdjBW (>120%)', 'warn');
+    else this.setCalcBadge('ibw-badge', 'Standard / IBW', 'ok');
   }
 
   toggleMobileSidebar() {
     const sb = document.getElementById('sidebar');
-    if (sb) sb.classList.toggle('mobile-open');
+    if (!sb) return;
+    const open = sb.classList.toggle('mobile-open');
+    const bd = document.getElementById('mobile-sidebar-backdrop');
+    if (bd) bd.classList.toggle('open', open);
+  }
+
+  closeMobileSidebar() {
+    const sb = document.getElementById('sidebar');
+    if (sb) sb.classList.remove('mobile-open');
+    const bd = document.getElementById('mobile-sidebar-backdrop');
+    if (bd) bd.classList.remove('open');
   }
 
   navigate(viewId) {
@@ -784,6 +918,18 @@ class ReviseRxApp {
           </div>
         `;
       }).join('');
+    }
+    this.renderHeatmap();
+    this.updateSidebarPulse();
+    const accBadge = document.getElementById('kpi-accuracy-badge');
+    if (accBadge) {
+      const answeredCount = Object.keys(this.state.answers).length;
+      const correctCount = Object.values(this.state.answers).filter(a => a.correct).length;
+      if (!answeredCount) accBadge.textContent = 'Calibrating';
+      else {
+        const pctAcc = Math.round((correctCount / answeredCount) * 100);
+        accBadge.textContent = pctAcc >= 80 ? 'Honors Pace' : (pctAcc >= 70 ? 'Passing' : 'Needs Focus');
+      }
     }
   }
 
@@ -1087,6 +1233,7 @@ class ReviseRxApp {
       if (this.qbStatus === 'incorrect' && (!this.state.answers[q.id] || this.state.answers[q.id].correct)) return false;
       if (this.qbStatus === 'flagged' && !this.state.flags[q.id]) return false;
       if (this.qbStatus === 'aau' && !q.isAAU) return false;
+      if (this.qbStatus === 'guessed' && (!this.state.confidence || this.state.confidence[q.id] !== 'guessed')) return false;
       if (s) {
         const hay = (q.stem + ' ' + q.topic + ' ' + q.options.join(' ') + ' ' + q.explanation).toLowerCase();
         if (!hay.includes(s)) return false;
@@ -1150,7 +1297,7 @@ class ReviseRxApp {
 
       return `
         <div class="option-row">
-          <button class="${cls}" ${ans ? 'disabled' : ''} onclick="app.selectOption(${idx})">
+          <button class="${cls}" ${ans ? 'disabled' : ''} onclick="app.selectOption(${idx})" oncontextmenu="event.preventDefault(); app.toggleStrike('${q.id}', ${idx});">
             ${peers ? `<span class="option-stat-bar" style="width:${peers[idx]}%"></span>` : ''}
             <span class="option-left">
               <span class="option-letter">${badge}</span>
@@ -1187,8 +1334,14 @@ class ReviseRxApp {
         ` : ''}
         <div class="rx-notes-card">
           <div class="rx-notes-label">
-            <span>Personal Study Note (auto-saved)</span>
-            <span style="font-size:11px;color:var(--text-muted);">${savedNote ? 'Saved' : 'Optional'}</span>
+            <span>Personal Study Note &amp; Clinical Tags (auto-saved)</span>
+            <span class="note-save-status" id="note-status-${this.escAttr(q.id)}">${savedNote ? 'Saved' : 'Optional'}</span>
+          </div>
+          <div class="note-tags-row">
+            ${['#Mechanism', '#ADR', '#STG-4th', '#Dose', '#Pearl', '#ExamTrap'].map(tag => {
+              const active = this.hasNoteTag(q.id, tag);
+              return `<button type="button" class="note-tag-chip ${active ? 'active' : ''}" onclick="app.toggleNoteTag('${q.id}', '${tag}')">${tag}</button>`;
+            }).join('')}
           </div>
           <textarea class="rx-notes-textarea" placeholder="Add your own clinical pearl, mnemonic, or ward note for this question..." oninput="app.saveQuestionNote('${q.id}', this.value)">${this.esc(savedNote)}</textarea>
         </div>
@@ -1217,7 +1370,15 @@ class ReviseRxApp {
         </div>
       </div>
 
-      <p class="q-stem ${isHighlighted ? 'highlighted' : ''}">${this.esc(q.stem)}</p>
+      <div class="q-stem-wrap">
+        <p class="q-stem ${isHighlighted ? 'highlighted' : ''}" data-qid="${this.escAttr(q.id)}">${this.renderStemWithHighlights(q.id, q.stem)}</p>
+      </div>
+      <div class="confidence-bar" role="group" aria-label="Answer confidence">
+        <span class="conf-bar-label">Confidence:</span>
+        <button type="button" class="conf-pill ${this.getConfidence(q.id) === 'guessed' ? 'active conf-guessed' : ''}" onclick="app.setConfidence('${q.id}', 'guessed')">Guessed</button>
+        <button type="button" class="conf-pill ${this.getConfidence(q.id) === 'unsure' ? 'active conf-unsure' : ''}" onclick="app.setConfidence('${q.id}', 'unsure')">Unsure</button>
+        <button type="button" class="conf-pill ${this.getConfidence(q.id) === 'confident' ? 'active conf-confident' : ''}" onclick="app.setConfidence('${q.id}', 'confident')">Confident</button>
+      </div>
 
       <div class="options-list">${optionsHtml}</div>
       ${examSubmitBar}
@@ -1234,6 +1395,7 @@ class ReviseRxApp {
   }
 
   renderQBankRail() {
+    this.updateSessionRibbon();
     const total = this.qbPool.length;
     document.getElementById('rail-counter').textContent =
       total ? `Showing ${(this.qbIndex + 1).toLocaleString()} of ${total.toLocaleString()}` : '0 matching';
@@ -1286,8 +1448,14 @@ class ReviseRxApp {
       this.state.streak = 0;
       this.enqueueMistake(q.id);
     }
+    this.sessionAnswered++;
+    if (isOk) this.sessionCorrect++;
+    this.sessionTotalSec += this.qSeconds;
+    this.playTone(isOk ? 'correct' : 'wrong');
     this.saveState();
     this.refreshAllHeaderBadges();
+    this.updateSidebarPulse();
+    this.updateSessionRibbon();
     this.renderQBankQuestion();
     this.renderQBankRail();
   }
@@ -1941,6 +2109,397 @@ class ReviseRxApp {
       else ctx.clearRect(0, 0, canvas.width, canvas.height);
     };
     requestAnimationFrame(tick);
+  }
+
+
+  /* ========================================================================
+     v9 EDITORIAL CLINICAL STUDIO INTERACTIVE ENGINE
+     ======================================================================== */
+  bindV9Events() {
+    document.addEventListener('click', (e) => {
+      const wrap = document.querySelector('.theme-menu-wrap');
+      if (wrap && !wrap.contains(e.target)) this.closeThemeMenu();
+      const hlPop = document.getElementById('hl-popover');
+      if (hlPop && hlPop.classList.contains('open') && !hlPop.contains(e.target)) {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed) hlPop.classList.remove('open');
+      }
+    });
+
+    document.addEventListener('mouseup', () => {
+      setTimeout(() => this.handleStemSelection(), 10);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+      if (e.key === 'Escape') {
+        this.closeShortcutsModal();
+        this.closeThemeMenu();
+        const hlPop = document.getElementById('hl-popover');
+        if (hlPop) hlPop.classList.remove('open');
+      }
+      if (inInput || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '?') {
+        e.preventDefault();
+        this.openShortcutsModal();
+      } else if (e.key === 'z' || e.key === 'Z') {
+        e.preventDefault();
+        this.toggleFocusMode();
+      } else if (e.key === '[') {
+        e.preventDefault();
+        this.toggleSidebarCollapse();
+      } else if (e.key === ' ' && document.getElementById('view-mistakes')?.classList.contains('active')) {
+        e.preventDefault();
+        this.flipMistakeCard();
+      }
+    });
+  }
+
+  toggleSidebarCollapse() {
+    this.state.sidebarCollapsed = !this.state.sidebarCollapsed;
+    this.saveState();
+    this.applySidebarCollapse();
+    this.playTone('click');
+  }
+
+  applySidebarCollapse() {
+    const shell = document.getElementById('app-shell');
+    if (shell) shell.classList.toggle('sidebar-collapsed', !!this.state.sidebarCollapsed);
+  }
+
+  toggleSound() {
+    this.state.soundEnabled = !this.state.soundEnabled;
+    this.saveState();
+    this.applySoundToggle();
+    if (this.state.soundEnabled) this.playTone('click');
+    this.toast(this.state.soundEnabled ? 'Subtle audio cues enabled' : 'Audio cues muted');
+  }
+
+  applySoundToggle() {
+    const btn = document.getElementById('sound-toggle-btn');
+    if (!btn) return;
+    btn.classList.toggle('active', !!this.state.soundEnabled);
+    btn.innerHTML = this.state.soundEnabled
+      ? '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+      : '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+  }
+
+  playTone(type) {
+    if (!this.state.soundEnabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!this.audioCtx) this.audioCtx = new AC();
+      const ctx = this.audioCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+      if (type === 'correct') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.11);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now); osc.stop(now + 0.23);
+      } else if (type === 'wrong') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(175, now + 0.14);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now); osc.stop(now + 0.21);
+      } else if (type === 'bell') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(784, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now); osc.stop(now + 0.46);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        gain.gain.setValueAtTime(0.025, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.start(now); osc.stop(now + 0.06);
+      }
+    } catch {}
+  }
+
+  togglePomodoro() {
+    this.pomoRunning = !this.pomoRunning;
+    if (this.pomoRunning) {
+      if (this.pomoRemaining <= 0) this.pomoRemaining = this.pomoTotalSec;
+      this.pomoHandle = setInterval(() => {
+        this.pomoRemaining--;
+        this.renderPomodoroUI();
+        if (this.pomoRemaining <= 0) {
+          clearInterval(this.pomoHandle);
+          this.pomoRunning = false;
+          this.renderPomodoroUI();
+          this.playTone('bell');
+          this.toast('Study block complete! Take a quick stretch.');
+        }
+      }, 1000);
+    } else {
+      clearInterval(this.pomoHandle);
+    }
+    this.renderPomodoroUI();
+    this.playTone('click');
+  }
+
+  cyclePomodoroPreset() {
+    clearInterval(this.pomoHandle);
+    this.pomoRunning = false;
+    this.pomoPresetIdx = (this.pomoPresetIdx + 1) % this.pomoPresets.length;
+    const mins = this.pomoPresets[this.pomoPresetIdx];
+    this.pomoTotalSec = mins * 60;
+    this.pomoRemaining = this.pomoTotalSec;
+    this.renderPomodoroUI();
+    this.toast(`Study timer set to ${mins} min`);
+  }
+
+  resetPomodoro() {
+    clearInterval(this.pomoHandle);
+    this.pomoRunning = false;
+    this.pomoRemaining = this.pomoTotalSec;
+    this.renderPomodoroUI();
+  }
+
+  renderPomodoroUI() {
+    const disp = document.getElementById('pomo-display');
+    const icon = document.getElementById('pomo-icon');
+    const ring = document.getElementById('pomo-ring-fg');
+    const pill = document.getElementById('pomo-pill');
+    if (disp) disp.textContent = this.formatTime(this.pomoRemaining);
+    if (icon) icon.innerHTML = this.pomoRunning ? '&#10074;&#10074;' : '&#9654;';
+    if (pill) pill.classList.toggle('running', this.pomoRunning);
+    if (ring) {
+      const circ = 59.69;
+      const frac = this.pomoTotalSec > 0 ? (this.pomoRemaining / this.pomoTotalSec) : 1;
+      ring.style.strokeDashoffset = (circ * (1 - frac)).toFixed(2);
+    }
+  }
+
+  renderHeatmap() {
+    const grid = document.getElementById('study-heatmap-grid');
+    if (!grid) return;
+    const log = this.state.dailyLog || {};
+    const today = new Date();
+    const cells = [];
+    let total84 = 0;
+    let activeDays = 0;
+
+    for (let i = 83; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const count = log[key] || 0;
+      total84 += count;
+      if (count > 0) activeDays++;
+      let lvl = 0;
+      if (count >= 40) lvl = 4;
+      else if (count >= 20) lvl = 3;
+      else if (count >= 10) lvl = 2;
+      else if (count >= 1) lvl = 1;
+      const label = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      cells.push(`<button type="button" class="hm-cell hm-l${lvl}" data-hm-date="${label}" data-hm-count="${count}" aria-label="${label}: ${count} questions" title="${label}: ${count} questions"></button>`);
+    }
+    grid.innerHTML = cells.join('');
+    const sum = document.getElementById('heatmap-summary');
+    if (sum) {
+      sum.textContent = `${total84.toLocaleString()} questions across ${activeDays} active ${activeDays === 1 ? 'day' : 'days'} in the last 12 weeks`;
+    }
+  }
+
+  updateSidebarPulse() {
+    const todayCount = (this.state.dailyLog && this.state.dailyLog[this.todayKey()]) || 0;
+    const goal = this.state.dailyGoal || 30;
+    const el = document.getElementById('sidebar-today-count');
+    const bar = document.getElementById('sidebar-today-bar');
+    if (el) el.textContent = `${todayCount}/${goal}`;
+    if (bar) bar.style.width = `${Math.min(100, Math.round((todayCount / goal) * 100))}%`;
+  }
+
+  updateSessionRibbon() {
+    const ansEl = document.getElementById('session-answered-val');
+    const accEl = document.getElementById('session-acc-val');
+    const paceEl = document.getElementById('session-pace-val');
+    const fill = document.getElementById('qbank-progress-fill');
+    if (ansEl) ansEl.textContent = String(this.sessionAnswered);
+    if (accEl) accEl.textContent = this.sessionAnswered ? `${Math.round((this.sessionCorrect / this.sessionAnswered) * 100)}%` : '—';
+    if (paceEl) paceEl.textContent = this.sessionAnswered ? `${Math.round(this.sessionTotalSec / this.sessionAnswered)}s` : '—';
+    if (fill && this.qbPool.length) {
+      fill.style.width = `${Math.round(((this.qbIndex + 1) / this.qbPool.length) * 100)}%`;
+    }
+  }
+
+  setRailFilter(mode, statusVal, btnEl) {
+    if (btnEl && btnEl.parentElement) {
+      btnEl.parentElement.querySelectorAll('.rail-tab').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+    if (mode === 'qbank') {
+      this.qbStatus = statusVal;
+      const sel = document.getElementById('qbank-status');
+      if (sel) sel.value = statusVal;
+      this.buildQBankPool();
+    } else {
+      this.cocStatus = statusVal;
+      const sel = document.getElementById('coc-status');
+      if (sel) sel.value = statusVal;
+      this.buildCocPool();
+    }
+  }
+
+  renderStemWithHighlights(qId, stemText) {
+    let html = this.esc(stemText);
+    const list = (this.state.highlights && this.state.highlights[qId]) || [];
+    for (const item of list) {
+      if (!item || !item.phrase) continue;
+      const safe = this.esc(item.phrase);
+      if (!safe || safe.length < 2) continue;
+      const escapedRegex = safe.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      html = html.replace(new RegExp(escapedRegex), `<mark class="rx-hl rx-hl-${item.color || 'yellow'}">${safe}</mark>`);
+    }
+    return html;
+  }
+
+  handleStemSelection() {
+    const pop = document.getElementById('hl-popover');
+    if (!pop) return;
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) {
+      pop.classList.remove('open');
+      return;
+    }
+    const text = sel.toString().trim();
+    if (text.length < 2 || text.length > 240) {
+      pop.classList.remove('open');
+      return;
+    }
+    const anchor = sel.anchorNode && (sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode);
+    const stemEl = anchor ? anchor.closest('.q-stem') : null;
+    if (!stemEl || !stemEl.dataset.qid) {
+      pop.classList.remove('open');
+      return;
+    }
+    const rect = sel.getRangeAt(0).getBoundingClientRect();
+    this.activeHighlightQId = stemEl.dataset.qid;
+    this.activeHighlightText = text;
+    pop.style.top = `${Math.max(12, rect.top + window.scrollY - 46)}px`;
+    pop.style.left = `${Math.max(12, Math.min(window.innerWidth - 260, rect.left + rect.width / 2 - 120))}px`;
+    pop.classList.add('open');
+  }
+
+  applyTextHighlight(color) {
+    const qId = this.activeHighlightQId;
+    const phrase = this.activeHighlightText;
+    const pop = document.getElementById('hl-popover');
+    if (pop) pop.classList.remove('open');
+    if (!qId || !phrase) return;
+    if (!this.state.highlights) this.state.highlights = {};
+    if (!Array.isArray(this.state.highlights[qId])) this.state.highlights[qId] = [];
+    this.state.highlights[qId] = this.state.highlights[qId].filter(h => h.phrase !== phrase);
+    this.state.highlights[qId].push({ phrase, color });
+    this.saveState();
+    window.getSelection()?.removeAllRanges();
+    this.playTone('click');
+    if (document.getElementById('view-qbank')?.classList.contains('active')) this.renderQBankQuestion();
+    else if (document.getElementById('view-coc')?.classList.contains('active')) this.renderCocQuestion();
+  }
+
+  clearActiveQuestionHighlights() {
+    const qId = this.activeHighlightQId;
+    const pop = document.getElementById('hl-popover');
+    if (pop) pop.classList.remove('open');
+    if (!qId || !this.state.highlights) return;
+    delete this.state.highlights[qId];
+    this.saveState();
+    this.toast('Cleared vignette highlights');
+    if (document.getElementById('view-qbank')?.classList.contains('active')) this.renderQBankQuestion();
+    else if (document.getElementById('view-coc')?.classList.contains('active')) this.renderCocQuestion();
+  }
+
+  getConfidence(qId) {
+    return (this.state.confidence && this.state.confidence[qId]) || '';
+  }
+
+  setConfidence(qId, level) {
+    if (!this.state.confidence) this.state.confidence = {};
+    if (this.state.confidence[qId] === level) delete this.state.confidence[qId];
+    else this.state.confidence[qId] = level;
+    this.saveState();
+    this.playTone('click');
+    if (document.getElementById('view-qbank')?.classList.contains('active')) this.renderQBankQuestion();
+    else if (document.getElementById('view-coc')?.classList.contains('active')) this.renderCocQuestion();
+  }
+
+  hasNoteTag(qId, tag) {
+    return !!(this.state.noteTags && Array.isArray(this.state.noteTags[qId]) && this.state.noteTags[qId].includes(tag));
+  }
+
+  toggleNoteTag(qId, tag) {
+    if (!this.state.noteTags) this.state.noteTags = {};
+    const cur = new Set(this.state.noteTags[qId] || []);
+    if (cur.has(tag)) cur.delete(tag);
+    else cur.add(tag);
+    this.state.noteTags[qId] = Array.from(cur);
+    this.saveState();
+    this.playTone('click');
+    if (document.getElementById('view-qbank')?.classList.contains('active')) this.renderQBankQuestion();
+  }
+
+  openShortcutsModal() {
+    const bd = document.getElementById('shortcuts-backdrop');
+    if (bd) bd.classList.add('open');
+  }
+
+  closeShortcutsModal() {
+    const bd = document.getElementById('shortcuts-backdrop');
+    if (bd) bd.classList.remove('open');
+  }
+
+  exportProgress() {
+    const blob = new Blob([JSON.stringify(this.state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ReviseRx_Progress_${this.todayKey()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    this.toast('Exported revision progress backup (.json)');
+  }
+
+  importProgress(event) {
+    const file = event.target && event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+        this.state = { ...this.defaultState(), ...parsed };
+        this.saveState();
+        this.applyTheme();
+        this.applyFontSize();
+        this.applySidebarCollapse();
+        this.refreshAllHeaderBadges();
+        this.renderCountdown();
+        this.renderDashboard();
+        this.buildQBankPool();
+        this.buildCocPool();
+        this.renderCurriculum();
+        this.toast('Progress backup restored!');
+      } catch {
+        this.toast('Could not read backup JSON file.');
+      }
+    };
+    reader.readAsText(file);
   }
 
   esc(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
