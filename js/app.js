@@ -376,9 +376,12 @@ class ReviseRxApp {
      Interactive Controls: Theme, Font Size, Focus Mode, Countdown, Cmd+K
      ======================================================================== */
   applyTheme() {
-    const t = ['light', 'sepia', 'dark', 'amoled'].includes(this.state.theme) ? this.state.theme : 'light';
+    const validThemes = ['light', 'sepia', 'alabaster', 'sage', 'azure', 'rose', 'parchment', 'matcha', 'espresso', 'apricot', 'lavender', 'nordic', 'dark', 'amoled', 'midnight', 'indigo', 'forest', 'burgundy', 'nord', 'tokyo', 'dracula', 'gruvbox', 'catppuccin', 'solarized'];
+    const darkThemes = new Set(['dark', 'amoled', 'midnight', 'indigo', 'forest', 'burgundy', 'nord', 'tokyo', 'dracula', 'gruvbox', 'catppuccin', 'solarized']);
+    const t = validThemes.includes(this.state.theme) ? this.state.theme : 'light';
     this.state.theme = t;
     document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.setAttribute('data-color-scheme', darkThemes.has(t) ? 'dark' : 'light');
     document.querySelectorAll('[data-theme-pick]').forEach(el => {
       el.classList.toggle('active', el.dataset.themePick === t);
     });
@@ -387,7 +390,7 @@ class ReviseRxApp {
     });
     const btn = document.getElementById('theme-toggle-btn');
     if (btn) {
-      const isDark = t === 'dark' || t === 'amoled';
+      const isDark = darkThemes.has(t);
       btn.innerHTML = isDark
         ? '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
         : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>';
@@ -400,12 +403,12 @@ class ReviseRxApp {
     this.applyTheme();
     this.closeThemeMenu();
     this.playTone('click');
-    const labels = { light: 'Paper Light', sepia: 'Reading Sepia', dark: 'Night Ward', amoled: 'AMOLED Focus' };
+    const labels = {light: 'Paper Light', sepia: 'Reading Sepia', alabaster: 'Alabaster Minimal', sage: 'Botanical Sage', azure: 'Clinical Azure', rose: 'Rose Quartz', parchment: 'Parchment Classic', matcha: 'Matcha Studio', espresso: 'Espresso Cream', apricot: 'Apricot Dawn', lavender: 'Lavender Mist', nordic: 'Nordic Frost', dark: 'Night Ward', amoled: 'AMOLED Focus', midnight: 'Midnight Teal', indigo: 'Obsidian Indigo', forest: 'Forest Canopy', burgundy: 'Burgundy Study', nord: 'Nord Aurora', tokyo: 'Tokyo Night', dracula: 'Dracula Clinical', gruvbox: 'Gruvbox Warm', catppuccin: 'Catppuccin Mocha', solarized: 'Solarized Dark'};
     this.toast(`Theme: ${labels[themeName] || themeName}`);
   }
 
   toggleTheme() {
-    const order = ['light', 'sepia', 'dark', 'amoled'];
+    const order = ['light', 'sepia', 'alabaster', 'sage', 'azure', 'rose', 'parchment', 'matcha', 'espresso', 'apricot', 'lavender', 'nordic', 'dark', 'amoled', 'midnight', 'indigo', 'forest', 'burgundy', 'nord', 'tokyo', 'dracula', 'gruvbox', 'catppuccin', 'solarized'];
     const idx = order.indexOf(this.state.theme || 'light');
     this.setTheme(order[(idx + 1) % order.length]);
   }
@@ -1068,37 +1071,46 @@ class ReviseRxApp {
     return '';
   }
 
+  hasSubstantiveExplanation(q) {
+    const e = String((q && (q.whyCorrect || q.explanation)) || '').trim();
+    if (!e || e.length < 35) return false;
+    if (/^correct answer:/i.test(e)) return false;
+    if (/is the correct answer for this/i.test(e)) return false;
+    return true;
+  }
+
   buildAnswerBreakdown(q, ans) {
     const letters = ['A', 'B', 'C', 'D'];
     const correctIdx = Number(q.correct) || 0;
     const correctLetter = letters[correctIdx] || 'A';
     const correctOpt = q.options[correctIdx] || '';
-    const baseExp = (q.whyCorrect || q.explanation || '').trim();
-    const isShortExp = baseExp.length < 90 || /^correct answer:/i.test(baseExp);
-
+    const rawExp = String((q.whyCorrect || q.explanation) || '').trim();
+    const hasRealExp = this.hasSubstantiveExplanation(q);
     const correctNote = this.getClinicalDistractorNote(correctOpt);
-    let mainBody = baseExp;
-    if (isShortExp) {
-      const courseName = q.isCoc ? (q.category || 'Ethiopian Pharmacy COC') : (COURSE_MAP[q.course]?.name || 'Clinical Pharmacy');
-      mainBody = `${correctOpt} is the correct answer for this ${courseName} question${q.topic ? ` (${q.topic})` : ''}. ` +
-        (baseExp && !/^correct answer:/i.test(baseExp) ? baseExp + ' ' : '') +
-        (correctNote ? `${correctNote} ` : '') +
-        `This directly matches the key clinical, pharmacological, or regulatory criteria presented in the stem.`;
-    } else if (correctNote && !baseExp.toLowerCase().includes(correctNote.slice(0, 24).toLowerCase())) {
-      mainBody = `${baseExp} Clinical mechanism context: ${correctNote}`;
+
+    let mainBody = '';
+    let isKeyOnly = false;
+    if (hasRealExp) {
+      mainBody = rawExp;
+      if (correctNote && !rawExp.toLowerCase().includes(correctNote.slice(0, 22).toLowerCase())) {
+        mainBody = `${rawExp} Clinical pearl: ${correctNote}`;
+      }
+    } else if (correctNote) {
+      mainBody = `${correctOpt}: ${correctNote}`;
+    } else {
+      isKeyOnly = true;
+      mainBody = `Official exam key lists Option ${correctLetter} (${correctOpt}) as correct. This imported paper only published an answer key without a written rationale — use the personal study note below to record your own ward pearl or STG reference.`;
     }
 
-    // Parse sentences in baseExp to see if any sentence specifically addresses a distractor
-    const expSentences = baseExp.split(/(?<=[.!?])\s+/).filter(Boolean);
-
+    const expSentences = hasRealExp ? rawExp.split(/(?<=[.!?])\s+/).filter(Boolean) : [];
     const wrongItems = [];
+
     for (let i = 0; i < q.options.length; i++) {
       if (i === correctIdx) continue;
       const optText = q.options[i] || '';
       const letter = letters[i];
       let reason = '';
 
-      // 1. Check explicit per-option explanation from data shard if present
       if (q.optionExplanations) {
         if (Array.isArray(q.optionExplanations) && q.optionExplanations[i]) {
           reason = String(q.optionExplanations[i]).trim();
@@ -1107,8 +1119,7 @@ class ReviseRxApp {
         }
       }
 
-      // 2. Check if explanation text already mentions this distractor option
-      if (!reason && optText.length >= 4) {
+      if (!reason && hasRealExp && optText.length >= 4) {
         const keyToken = optText.toLowerCase().replace(/[^a-z0-9\s-]/g, '').split(/\s+/).find(w => w.length >= 5);
         if (keyToken) {
           const hit = expSentences.find(s => s.toLowerCase().includes(keyToken) && !s.toLowerCase().includes(correctOpt.toLowerCase().slice(0, 10)));
@@ -1116,78 +1127,73 @@ class ReviseRxApp {
         }
       }
 
-      // 3. Check clinical pharmacy drug/concept dictionary
       if (!reason) {
         const dictNote = this.getClinicalDistractorNote(optText);
-        if (dictNote) {
-          reason = `Incorrect here — ${dictNote}`;
-        }
+        if (dictNote) reason = dictNote;
       }
 
-      // 4. Clean stem-aware clinical contrast fallback
-      if (!reason) {
-        reason = `Incorrect — "${optText}" does not satisfy the specific clinical/pharmacological criterion asked in this vignette, unlike ${correctLetter} (${correctOpt}).`;
+      if (reason) {
+        wrongItems.push({
+          idx: i,
+          letter,
+          text: optText,
+          reason,
+          wasChosen: ans && !ans.correct && ans.chosen === i
+        });
       }
-
-      wrongItems.push({
-        idx: i,
-        letter,
-        text: optText,
-        reason,
-        wasChosen: ans && !ans.correct && ans.chosen === i
-      });
     }
 
     return {
       correctLetter,
       correctOpt,
       mainBody,
+      isKeyOnly,
       wrongItems
     };
   }
 
   renderExplanationBreakdownHtml(q, ans) {
     const bd = this.buildAnswerBreakdown(q, ans);
-    const wrongHtml = bd.wrongItems.map(item => `
-      <div class="exp-wrong-item ${item.wasChosen ? 'was-chosen' : ''}">
-        <span class="exp-wrong-letter">${item.letter}</span>
-        <div class="exp-wrong-content">
-          <div class="exp-wrong-choice-line">
-            <span class="exp-wrong-choice">${this.esc(item.text)}</span>
-            ${item.wasChosen ? '<span class="exp-chosen-tag">Your Choice</span>' : ''}
-          </div>
-          <p class="exp-wrong-reason">${this.esc(item.reason)}</p>
+    const wrongHtml = bd.wrongItems.length ? `
+      <div class="exp-wrong-section">
+        <div class="exp-wrong-heading">
+          <span>Clinical Distractor Notes</span>
+          <span class="exp-wrong-count">${bd.wrongItems.length} ${bd.wrongItems.length === 1 ? 'Note' : 'Notes'}</span>
+        </div>
+        <div class="exp-wrong-list">
+          ${bd.wrongItems.map(item => `
+            <div class="exp-wrong-item ${item.wasChosen ? 'was-chosen' : ''}">
+              <span class="exp-wrong-letter">${item.letter}</span>
+              <div class="exp-wrong-content">
+                <div class="exp-wrong-choice-line">
+                  <span class="exp-wrong-choice">${this.esc(item.text)}</span>
+                  ${item.wasChosen ? '<span class="exp-chosen-tag">Your Choice</span>' : ''}
+                </div>
+                <p class="exp-wrong-reason">${this.esc(item.reason)}</p>
+              </div>
+            </div>
+          `).join('')}
         </div>
       </div>
-    `).join('');
+    ` : '';
 
     return `
       <div class="exp-breakdown-wrap">
-        <div class="exp-correct-card">
+        <div class="exp-correct-card ${bd.isKeyOnly ? 'is-key-only' : ''}">
           <div class="exp-correct-head">
             <div class="exp-correct-title">
               <span class="exp-correct-badge">&#x2713;</span>
-              <span>Why Option ${bd.correctLetter} Is Correct</span>
+              <span>${bd.isKeyOnly ? `Official Exam Key — Option ${bd.correctLetter}` : `Why Option ${bd.correctLetter} Is Correct`}</span>
             </div>
             <span class="exp-correct-choice-pill">${this.esc(bd.correctOpt)}</span>
           </div>
           <p class="exp-correct-body">${this.esc(bd.mainBody)}</p>
         </div>
-
-        <div class="exp-wrong-section">
-          <div class="exp-wrong-heading">
-            <span>Why the Other Choices Are Wrong</span>
-            <span>${bd.wrongItems.length} distractors</span>
-          </div>
-          <div class="exp-wrong-list">${wrongHtml}</div>
-        </div>
+        ${wrongHtml}
       </div>
     `;
   }
 
-  /* ========================================================================
-     Question Bank Engine
-     ======================================================================== */
   renderQBankCoursePills() {
     const container = document.getElementById('qbank-course-pills');
     const allBtn = `
@@ -1890,6 +1896,7 @@ class ReviseRxApp {
       if (this.cocStatus === 'unseen' && this.state.answers[q.id]) return false;
       if (this.cocStatus === 'incorrect' && (!this.state.answers[q.id] || this.state.answers[q.id].correct)) return false;
       if (this.cocStatus === 'flagged' && !this.state.flags[q.id]) return false;
+      if (this.cocStatus === 'explained' && !this.hasSubstantiveExplanation(q)) return false;
       if (s) {
         const hay = (q.stem + ' ' + q.exam + ' ' + q.options.join(' ') + ' ' + q.explanation).toLowerCase();
         if (!hay.includes(s)) return false;

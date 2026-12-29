@@ -12479,3 +12479,2287 @@ textarea:focus-visible {
   opacity: 0.48;
   pointer-events: none;
 }
+/* ==========================================================================
+   SECTION 53: 24-THEME STUDIO GALLERY & COMPLETE MULTI-THEME TOKEN MATRIX
+   24 curated light, warm literary, clinical dark, and designer dark themes
+   with full component surface calibration and gallery popover UI.
+   ========================================================================== */
+
+
+/* 24-Theme Studio Gallery Popover */
+.theme-gallery-popover {
+  width: 396px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 10px 12px;
+}
+
+.theme-gallery-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 8px;
+}
+
+.theme-count-pill {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-accent-soft);
+  color: var(--brand-accent);
+  border: 1px solid var(--brand-accent-ring);
+}
+
+.theme-gallery-scroll {
+  max-height: 410px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.theme-group-heading {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  padding: 8px 4px 5px;
+}
+
+.theme-group-heading:first-child {
+  padding-top: 2px;
+}
+
+.theme-grid-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.theme-gallery-popover .theme-option {
+  padding: 7px 8px;
+  gap: 8px;
+}
+
+.theme-gallery-popover .theme-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.theme-gallery-popover .theme-opt-info strong {
+  font-size: 0.76rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-gallery-popover .theme-opt-info small {
+  font-size: 0.66rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exp-correct-card.is-key-only {
+  border-style: dashed;
+}
+
+.exp-wrong-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 480px) {
+  .theme-gallery-popover {
+    width: 310px;
+  }
+  .theme-grid-2col {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* --- Theme: Alabaster Minimal (Editorial Light) --- */
+[data-theme="alabaster"] {
+  --bg-canvas: #f9fafb;
+  --bg-subtle: #f1f3f5;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-muted: #e9ecef;
+  --bg-glass: color-mix(in srgb, #ffffff 88%, transparent);
+  --bg-sidebar: #f1f3f5;
+  --ink-primary: #111827;
+  --ink-secondary: #374151;
+  --ink-muted: #6b7280;
+  --ink-subtle: #6b7280;
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #6b7280;
+  --border-subtle: rgba(17,24,39,0.10);
+  --border-default: rgba(17,24,39,0.10);
+  --border-strong: rgba(17,24,39,0.20);
+  --border: rgba(17,24,39,0.10);
+  --brand-accent: #2563eb;
+  --brand-accent-hover: #1d4ed8;
+  --brand-accent-soft: color-mix(in srgb, #2563eb 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #2563eb 30%, transparent);
+  --teal: #2563eb;
+  --shadow-sm: 0 2px 6px rgba(20,24,31,0.05);
+  --shadow-md: 0 8px 20px rgba(20,24,31,0.08);
+  --shadow-popover: 0 12px 30px rgba(20,24,31,0.14);
+  --hm-0: #e9ecef;
+  --hm-1: color-mix(in srgb, #2563eb 28%, #ffffff);
+  --hm-2: color-mix(in srgb, #2563eb 52%, #ffffff);
+  --hm-3: color-mix(in srgb, #2563eb 78%, #ffffff);
+  --hm-4: #2563eb;
+}
+
+[data-theme="alabaster"] body,
+[data-theme="alabaster"] .app-shell {
+  background-color: #f9fafb;
+  color: #111827;
+}
+
+[data-theme="alabaster"] .sidebar {
+  background-color: #f1f3f5;
+  border-right-color: rgba(17,24,39,0.10);
+}
+
+[data-theme="alabaster"] .dash-header-card,
+[data-theme="alabaster"] .kpi-card,
+[data-theme="alabaster"] .panel-card,
+[data-theme="alabaster"] .courses-list-card,
+[data-theme="alabaster"] .question-stage,
+[data-theme="alabaster"] .nav-rail,
+[data-theme="alabaster"] .qbank-toolbar,
+[data-theme="alabaster"] .session-ribbon,
+[data-theme="alabaster"] .mock-card,
+[data-theme="alabaster"] .clincher-card,
+[data-theme="alabaster"] .curr-module,
+[data-theme="alabaster"] .lab-drawer,
+[data-theme="alabaster"] .calc-card,
+[data-theme="alabaster"] .cmdk-dialog,
+[data-theme="alabaster"] .modal-dialog,
+[data-theme="alabaster"] .ring-card,
+[data-theme="alabaster"] .fc-face {
+  background-color: #ffffff;
+  border-color: rgba(17,24,39,0.10);
+  color: #111827;
+}
+
+[data-theme="alabaster"] .option-btn,
+[data-theme="alabaster"] .quick-tile,
+[data-theme="alabaster"] .course-row,
+[data-theme="alabaster"] .icon-btn,
+[data-theme="alabaster"] .tool-chip,
+[data-theme="alabaster"] .filter-pill,
+[data-theme="alabaster"] .cmdk-trigger,
+[data-theme="alabaster"] .input-control,
+[data-theme="alabaster"] .select-control,
+[data-theme="alabaster"] .rx-notes-textarea {
+  background-color: #f1f3f5;
+  border-color: rgba(17,24,39,0.10);
+  color: #111827;
+}
+
+[data-theme="alabaster"] .option-btn:hover,
+[data-theme="alabaster"] .quick-tile:hover,
+[data-theme="alabaster"] .course-row:hover {
+  border-color: rgba(17,24,39,0.20);
+}
+
+[data-theme="alabaster"] .nav-btn.active,
+[data-theme="alabaster"] .filter-pill.active,
+[data-theme="alabaster"] .lab-pill.active {
+  background-color: color-mix(in srgb, #2563eb 16%, transparent);
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+[data-theme="alabaster"] .btn-primary {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+[data-theme="alabaster"] .btn-primary:hover {
+  background-color: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+
+/* --- Theme: Botanical Sage (Editorial Light) --- */
+[data-theme="sage"] {
+  --bg-canvas: #eef3ee;
+  --bg-subtle: #e3ebe3;
+  --bg-surface: #f8fbf8;
+  --bg-elevated: #ffffff;
+  --bg-muted: #d7e3d7;
+  --bg-glass: color-mix(in srgb, #f8fbf8 88%, transparent);
+  --bg-sidebar: #e3ebe3;
+  --ink-primary: #16241a;
+  --ink-secondary: #314737;
+  --ink-muted: #58705e;
+  --ink-subtle: #58705e;
+  --text-primary: #16241a;
+  --text-secondary: #314737;
+  --text-muted: #58705e;
+  --border-subtle: rgba(22,36,26,0.12);
+  --border-default: rgba(22,36,26,0.12);
+  --border-strong: rgba(22,36,26,0.24);
+  --border: rgba(22,36,26,0.12);
+  --brand-accent: #15803d;
+  --brand-accent-hover: #166534;
+  --brand-accent-soft: color-mix(in srgb, #15803d 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #15803d 30%, transparent);
+  --teal: #15803d;
+  --shadow-sm: 0 2px 6px rgba(20,24,31,0.05);
+  --shadow-md: 0 8px 20px rgba(20,24,31,0.08);
+  --shadow-popover: 0 12px 30px rgba(20,24,31,0.14);
+  --hm-0: #d7e3d7;
+  --hm-1: color-mix(in srgb, #15803d 28%, #f8fbf8);
+  --hm-2: color-mix(in srgb, #15803d 52%, #f8fbf8);
+  --hm-3: color-mix(in srgb, #15803d 78%, #f8fbf8);
+  --hm-4: #15803d;
+}
+
+[data-theme="sage"] body,
+[data-theme="sage"] .app-shell {
+  background-color: #eef3ee;
+  color: #16241a;
+}
+
+[data-theme="sage"] .sidebar {
+  background-color: #e3ebe3;
+  border-right-color: rgba(22,36,26,0.12);
+}
+
+[data-theme="sage"] .dash-header-card,
+[data-theme="sage"] .kpi-card,
+[data-theme="sage"] .panel-card,
+[data-theme="sage"] .courses-list-card,
+[data-theme="sage"] .question-stage,
+[data-theme="sage"] .nav-rail,
+[data-theme="sage"] .qbank-toolbar,
+[data-theme="sage"] .session-ribbon,
+[data-theme="sage"] .mock-card,
+[data-theme="sage"] .clincher-card,
+[data-theme="sage"] .curr-module,
+[data-theme="sage"] .lab-drawer,
+[data-theme="sage"] .calc-card,
+[data-theme="sage"] .cmdk-dialog,
+[data-theme="sage"] .modal-dialog,
+[data-theme="sage"] .ring-card,
+[data-theme="sage"] .fc-face {
+  background-color: #f8fbf8;
+  border-color: rgba(22,36,26,0.12);
+  color: #16241a;
+}
+
+[data-theme="sage"] .option-btn,
+[data-theme="sage"] .quick-tile,
+[data-theme="sage"] .course-row,
+[data-theme="sage"] .icon-btn,
+[data-theme="sage"] .tool-chip,
+[data-theme="sage"] .filter-pill,
+[data-theme="sage"] .cmdk-trigger,
+[data-theme="sage"] .input-control,
+[data-theme="sage"] .select-control,
+[data-theme="sage"] .rx-notes-textarea {
+  background-color: #e3ebe3;
+  border-color: rgba(22,36,26,0.12);
+  color: #16241a;
+}
+
+[data-theme="sage"] .option-btn:hover,
+[data-theme="sage"] .quick-tile:hover,
+[data-theme="sage"] .course-row:hover {
+  border-color: rgba(22,36,26,0.24);
+}
+
+[data-theme="sage"] .nav-btn.active,
+[data-theme="sage"] .filter-pill.active,
+[data-theme="sage"] .lab-pill.active {
+  background-color: color-mix(in srgb, #15803d 16%, transparent);
+  border-color: #15803d;
+  color: #15803d;
+}
+
+[data-theme="sage"] .btn-primary {
+  background-color: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}
+
+[data-theme="sage"] .btn-primary:hover {
+  background-color: #166534;
+  border-color: #166534;
+}
+
+
+/* --- Theme: Clinical Azure (Editorial Light) --- */
+[data-theme="azure"] {
+  --bg-canvas: #eff5fb;
+  --bg-subtle: #e2ecf7;
+  --bg-surface: #f9fcff;
+  --bg-elevated: #ffffff;
+  --bg-muted: #d5e4f3;
+  --bg-glass: color-mix(in srgb, #f9fcff 88%, transparent);
+  --bg-sidebar: #e2ecf7;
+  --ink-primary: #0f1e33;
+  --ink-secondary: #2c425e;
+  --ink-muted: #566e8c;
+  --ink-subtle: #566e8c;
+  --text-primary: #0f1e33;
+  --text-secondary: #2c425e;
+  --text-muted: #566e8c;
+  --border-subtle: rgba(15,30,51,0.12);
+  --border-default: rgba(15,30,51,0.12);
+  --border-strong: rgba(15,30,51,0.24);
+  --border: rgba(15,30,51,0.12);
+  --brand-accent: #0284c7;
+  --brand-accent-hover: #0369a1;
+  --brand-accent-soft: color-mix(in srgb, #0284c7 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #0284c7 30%, transparent);
+  --teal: #0284c7;
+  --shadow-sm: 0 2px 6px rgba(20,24,31,0.05);
+  --shadow-md: 0 8px 20px rgba(20,24,31,0.08);
+  --shadow-popover: 0 12px 30px rgba(20,24,31,0.14);
+  --hm-0: #d5e4f3;
+  --hm-1: color-mix(in srgb, #0284c7 28%, #f9fcff);
+  --hm-2: color-mix(in srgb, #0284c7 52%, #f9fcff);
+  --hm-3: color-mix(in srgb, #0284c7 78%, #f9fcff);
+  --hm-4: #0284c7;
+}
+
+[data-theme="azure"] body,
+[data-theme="azure"] .app-shell {
+  background-color: #eff5fb;
+  color: #0f1e33;
+}
+
+[data-theme="azure"] .sidebar {
+  background-color: #e2ecf7;
+  border-right-color: rgba(15,30,51,0.12);
+}
+
+[data-theme="azure"] .dash-header-card,
+[data-theme="azure"] .kpi-card,
+[data-theme="azure"] .panel-card,
+[data-theme="azure"] .courses-list-card,
+[data-theme="azure"] .question-stage,
+[data-theme="azure"] .nav-rail,
+[data-theme="azure"] .qbank-toolbar,
+[data-theme="azure"] .session-ribbon,
+[data-theme="azure"] .mock-card,
+[data-theme="azure"] .clincher-card,
+[data-theme="azure"] .curr-module,
+[data-theme="azure"] .lab-drawer,
+[data-theme="azure"] .calc-card,
+[data-theme="azure"] .cmdk-dialog,
+[data-theme="azure"] .modal-dialog,
+[data-theme="azure"] .ring-card,
+[data-theme="azure"] .fc-face {
+  background-color: #f9fcff;
+  border-color: rgba(15,30,51,0.12);
+  color: #0f1e33;
+}
+
+[data-theme="azure"] .option-btn,
+[data-theme="azure"] .quick-tile,
+[data-theme="azure"] .course-row,
+[data-theme="azure"] .icon-btn,
+[data-theme="azure"] .tool-chip,
+[data-theme="azure"] .filter-pill,
+[data-theme="azure"] .cmdk-trigger,
+[data-theme="azure"] .input-control,
+[data-theme="azure"] .select-control,
+[data-theme="azure"] .rx-notes-textarea {
+  background-color: #e2ecf7;
+  border-color: rgba(15,30,51,0.12);
+  color: #0f1e33;
+}
+
+[data-theme="azure"] .option-btn:hover,
+[data-theme="azure"] .quick-tile:hover,
+[data-theme="azure"] .course-row:hover {
+  border-color: rgba(15,30,51,0.24);
+}
+
+[data-theme="azure"] .nav-btn.active,
+[data-theme="azure"] .filter-pill.active,
+[data-theme="azure"] .lab-pill.active {
+  background-color: color-mix(in srgb, #0284c7 16%, transparent);
+  border-color: #0284c7;
+  color: #0284c7;
+}
+
+[data-theme="azure"] .btn-primary {
+  background-color: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+[data-theme="azure"] .btn-primary:hover {
+  background-color: #0369a1;
+  border-color: #0369a1;
+}
+
+
+/* --- Theme: Rose Quartz (Editorial Light) --- */
+[data-theme="rose"] {
+  --bg-canvas: #faf1f3;
+  --bg-subtle: #f4e4e8;
+  --bg-surface: #fffafb;
+  --bg-elevated: #ffffff;
+  --bg-muted: #ebd6dc;
+  --bg-glass: color-mix(in srgb, #fffafb 88%, transparent);
+  --bg-sidebar: #f4e4e8;
+  --ink-primary: #2a161c;
+  --ink-secondary: #52323c;
+  --ink-muted: #7d5a65;
+  --ink-subtle: #7d5a65;
+  --text-primary: #2a161c;
+  --text-secondary: #52323c;
+  --text-muted: #7d5a65;
+  --border-subtle: rgba(42,22,28,0.12);
+  --border-default: rgba(42,22,28,0.12);
+  --border-strong: rgba(42,22,28,0.24);
+  --border: rgba(42,22,28,0.12);
+  --brand-accent: #be123c;
+  --brand-accent-hover: #9f1239;
+  --brand-accent-soft: color-mix(in srgb, #be123c 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #be123c 30%, transparent);
+  --teal: #be123c;
+  --shadow-sm: 0 2px 6px rgba(20,24,31,0.05);
+  --shadow-md: 0 8px 20px rgba(20,24,31,0.08);
+  --shadow-popover: 0 12px 30px rgba(20,24,31,0.14);
+  --hm-0: #ebd6dc;
+  --hm-1: color-mix(in srgb, #be123c 28%, #fffafb);
+  --hm-2: color-mix(in srgb, #be123c 52%, #fffafb);
+  --hm-3: color-mix(in srgb, #be123c 78%, #fffafb);
+  --hm-4: #be123c;
+}
+
+[data-theme="rose"] body,
+[data-theme="rose"] .app-shell {
+  background-color: #faf1f3;
+  color: #2a161c;
+}
+
+[data-theme="rose"] .sidebar {
+  background-color: #f4e4e8;
+  border-right-color: rgba(42,22,28,0.12);
+}
+
+[data-theme="rose"] .dash-header-card,
+[data-theme="rose"] .kpi-card,
+[data-theme="rose"] .panel-card,
+[data-theme="rose"] .courses-list-card,
+[data-theme="rose"] .question-stage,
+[data-theme="rose"] .nav-rail,
+[data-theme="rose"] .qbank-toolbar,
+[data-theme="rose"] .session-ribbon,
+[data-theme="rose"] .mock-card,
+[data-theme="rose"] .clincher-card,
+[data-theme="rose"] .curr-module,
+[data-theme="rose"] .lab-drawer,
+[data-theme="rose"] .calc-card,
+[data-theme="rose"] .cmdk-dialog,
+[data-theme="rose"] .modal-dialog,
+[data-theme="rose"] .ring-card,
+[data-theme="rose"] .fc-face {
+  background-color: #fffafb;
+  border-color: rgba(42,22,28,0.12);
+  color: #2a161c;
+}
+
+[data-theme="rose"] .option-btn,
+[data-theme="rose"] .quick-tile,
+[data-theme="rose"] .course-row,
+[data-theme="rose"] .icon-btn,
+[data-theme="rose"] .tool-chip,
+[data-theme="rose"] .filter-pill,
+[data-theme="rose"] .cmdk-trigger,
+[data-theme="rose"] .input-control,
+[data-theme="rose"] .select-control,
+[data-theme="rose"] .rx-notes-textarea {
+  background-color: #f4e4e8;
+  border-color: rgba(42,22,28,0.12);
+  color: #2a161c;
+}
+
+[data-theme="rose"] .option-btn:hover,
+[data-theme="rose"] .quick-tile:hover,
+[data-theme="rose"] .course-row:hover {
+  border-color: rgba(42,22,28,0.24);
+}
+
+[data-theme="rose"] .nav-btn.active,
+[data-theme="rose"] .filter-pill.active,
+[data-theme="rose"] .lab-pill.active {
+  background-color: color-mix(in srgb, #be123c 16%, transparent);
+  border-color: #be123c;
+  color: #be123c;
+}
+
+[data-theme="rose"] .btn-primary {
+  background-color: #be123c;
+  border-color: #be123c;
+  color: #ffffff;
+}
+
+[data-theme="rose"] .btn-primary:hover {
+  background-color: #9f1239;
+  border-color: #9f1239;
+}
+
+
+/* --- Theme: Parchment Classic (Warm & Literary) --- */
+[data-theme="parchment"] {
+  --bg-canvas: #efe5cf;
+  --bg-subtle: #e6d8bc;
+  --bg-surface: #f8f0df;
+  --bg-elevated: #fcf7ec;
+  --bg-muted: #dcd0b3;
+  --bg-glass: color-mix(in srgb, #f8f0df 88%, transparent);
+  --bg-sidebar: #e6d8bc;
+  --ink-primary: #2b2116;
+  --ink-secondary: #4c3c29;
+  --ink-muted: #73604a;
+  --ink-subtle: #73604a;
+  --text-primary: #2b2116;
+  --text-secondary: #4c3c29;
+  --text-muted: #73604a;
+  --border-subtle: rgba(43,33,22,0.15);
+  --border-default: rgba(43,33,22,0.15);
+  --border-strong: rgba(43,33,22,0.28);
+  --border: rgba(43,33,22,0.15);
+  --brand-accent: #b45309;
+  --brand-accent-hover: #92400e;
+  --brand-accent-soft: color-mix(in srgb, #b45309 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #b45309 30%, transparent);
+  --teal: #b45309;
+  --shadow-sm: 0 2px 6px rgba(20,24,31,0.05);
+  --shadow-md: 0 8px 20px rgba(20,24,31,0.08);
+  --shadow-popover: 0 12px 30px rgba(20,24,31,0.14);
+  --hm-0: #dcd0b3;
+  --hm-1: color-mix(in srgb, #b45309 28%, #f8f0df);
+  --hm-2: color-mix(in srgb, #b45309 52%, #f8f0df);
+  --hm-3: color-mix(in srgb, #b45309 78%, #f8f0df);
+  --hm-4: #b45309;
+}
+
+[data-theme="parchment"] body,
+[data-theme="parchment"] .app-shell {
+  background-color: #efe5cf;
+  color: #2b2116;
+}
+
+[data-theme="parchment"] .sidebar {
+  background-color: #e6d8bc;
+  border-right-color: rgba(43,33,22,0.15);
+}
+
+[data-theme="parchment"] .dash-header-card,
+[data-theme="parchment"] .kpi-card,
+[data-theme="parchment"] .panel-card,
+[data-theme="parchment"] .courses-list-card,
+[data-theme="parchment"] .question-stage,
+[data-theme="parchment"] .nav-rail,
+[data-theme="parchment"] .qbank-toolbar,
+[data-theme="parchment"] .session-ribbon,
+[data-theme="parchment"] .mock-card,
+[data-theme="parchment"] .clincher-card,
+[data-theme="parchment"] .curr-module,
+[data-theme="parchment"] .lab-drawer,
+[data-theme="parchment"] .calc-card,
+[data-theme="parchment"] .cmdk-dialog,
+[data-theme="parchment"] .modal-dialog,
+[data-theme="parchment"] .ring-card,
+[data-theme="parchment"] .fc-face {
+  background-color: #f8f0df;
+  border-color: rgba(43,33,22,0.15);
+  color: #2b2116;
+}
+
+[data-theme="parchment"] .option-btn,
+[data-theme="parchment"] .quick-tile,
+[data-theme="parchment"] .course-row,
+[data-theme="parchment"] .icon-btn,
+[data-theme="parchment"] .tool-chip,
+[data-theme="parchment"] .filter-pill,
+[data-theme="parchment"] .cmdk-trigger,
+[data-theme="parchment"] .input-control,
+[data-theme="parchment"] .select-control,
+[data-theme="parchment"] .rx-notes-textarea {
+  background-color: #e6d8bc;
+  border-color: rgba(43,33,22,0.15);
+  color: #2b2116;
+}
+
+[data-theme="parchment"] .option-btn:hover,
+[data-theme="parchment"] .quick-tile:hover,
+[data-theme="parchment"] .course-row:hover {
+  border-color: rgba(43,33,22,0.28);
+}
+
+[data-theme="parchment"] .nav-btn.active,
+[data-theme="parchment"] .filter-pill.active,
+[data-theme="parchment"] .lab-pill.active {
+  background-color: color-mix(in srgb, #b45309 16%, transparent);
+  border-color: #b45309;
+  color: #b45309;
+}
+
+[data-theme="parchment"] .btn-primary {
+  background-color: #b45309;
+  border-color: #b45309;
+  color: #ffffff;
+}
+
+[data-theme="parchment"] .btn-primary:hover {
+  background-color: #92400e;
+  border-color: #92400e;
+}
+
+
+/* --- Theme: Matcha Studio (Warm & Literary) --- */
+[data-theme="matcha"] {
+  --bg-canvas: #edf2e4;
+  --bg-subtle: #e2ebd4;
+  --bg-surface: #f7faf1;
+  --bg-elevated: #fcfef9;
+  --bg-muted: #d6e3c5;
+  --bg-glass: color-mix(in srgb, #f7faf1 88%, transparent);
+  --bg-sidebar: #e2ebd4;
+  --ink-primary: #1d2616;
+  --ink-secondary: #3a4a2e;
+  --ink-muted: #627355;
+  --ink-subtle: #627355;
+  --text-primary: #1d2616;
+  --text-secondary: #3a4a2e;
+  --text-muted: #627355;
+  --border-subtle: rgba(29,38,22,0.13);
+  --border-default: rgba(29,38,22,0.13);
+  --border-strong: rgba(29,38,22,0.25);
+  --border: rgba(29,38,22,0.13);
+  --brand-accent: #4d7c0f;
+  --brand-accent-hover: #3f6212;
+  --brand-accent-soft: color-mix(in srgb, #4d7c0f 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #4d7c0f 30%, transparent);
+  --teal: #4d7c0f;
+  --shadow-sm: 0 2px 6px rgba(20,24,31,0.05);
+  --shadow-md: 0 8px 20px rgba(20,24,31,0.08);
+  --shadow-popover: 0 12px 30px rgba(20,24,31,0.14);
+  --hm-0: #d6e3c5;
+  --hm-1: color-mix(in srgb, #4d7c0f 28%, #f7faf1);
+  --hm-2: color-mix(in srgb, #4d7c0f 52%, #f7faf1);
+  --hm-3: color-mix(in srgb, #4d7c0f 78%, #f7faf1);
+  --hm-4: #4d7c0f;
+}
+
+[data-theme="matcha"] body,
+[data-theme="matcha"] .app-shell {
+  background-color: #edf2e4;
+  color: #1d2616;
+}
+
+[data-theme="matcha"] .sidebar {
+  background-color: #e2ebd4;
+  border-right-color: rgba(29,38,22,0.13);
+}
+
+[data-theme="matcha"] .dash-header-card,
+[data-theme="matcha"] .kpi-card,
+[data-theme="matcha"] .panel-card,
+[data-theme="matcha"] .courses-list-card,
+[data-theme="matcha"] .question-stage,
+[data-theme="matcha"] .nav-rail,
+[data-theme="matcha"] .qbank-toolbar,
+[data-theme="matcha"] .session-ribbon,
+[data-theme="matcha"] .mock-card,
+[data-theme="matcha"] .clincher-card,
+[data-theme="matcha"] .curr-module,
+[data-theme="matcha"] .lab-drawer,
+[data-theme="matcha"] .calc-card,
+[data-theme="matcha"] .cmdk-dialog,
+[data-theme="matcha"] .modal-dialog,
+[data-theme="matcha"] .ring-card,
+[data-theme="matcha"] .fc-face {
+  background-color: #f7faf1;
+  border-color: rgba(29,38,22,0.13);
+  color: #1d2616;
+}
+
+[data-theme="matcha"] .option-btn,
+[data-theme="matcha"] .quick-tile,
+[data-theme="matcha"] .course-row,
+[data-theme="matcha"] .icon-btn,
+[data-theme="matcha"] .tool-chip,
+[data-theme="matcha"] .filter-pill,
+[data-theme="matcha"] .cmdk-trigger,
+[data-theme="matcha"] .input-control,
+[data-theme="matcha"] .select-control,
+[data-theme="matcha"] .rx-notes-textarea {
+  background-color: #e2ebd4;
+  border-color: rgba(29,38,22,0.13);
+  color: #1d2616;
+}
+
+[data-theme="matcha"] .option-btn:hover,
+[data-theme="matcha"] .quick-tile:hover,
+[data-theme="matcha"] .course-row:hover {
+  border-color: rgba(29,38,22,0.25);
+}
+
+[data-theme="matcha"] .nav-btn.active,
+[data-theme="matcha"] .filter-pill.active,
+[data-theme="matcha"] .lab-pill.active {
+  background-color: color-mix(in srgb, #4d7c0f 16%, transparent);
+  border-color: #4d7c0f;
+  color: #4d7c0f;
+}
+
+[data-theme="matcha"] .btn-primary {
+  background-color: #4d7c0f;
+  border-color: #4d7c0f;
+  color: #ffffff;
+}
+
+[data-theme="matcha"] .btn-primary:hover {
+  background-color: #3f6212;
+  border-color: #3f6212;
+}
+
+
+/* --- Theme: Espresso Cream (Warm & Literary) --- */
+[data-theme="espresso"] {
+  --bg-canvas: #f2ece6;
+  --bg-subtle: #e8dfd6;
+  --bg-surface: #fbf8f5;
+  --bg-elevated: #ffffff;
+  --bg-muted: #ddd1c5;
+  --bg-glass: color-mix(in srgb, #fbf8f5 88%, transparent);
+  --bg-sidebar: #e8dfd6;
+  --ink-primary: #271c15;
+  --ink-secondary: #4c3a2e;
+  --ink-muted: #756052;
+  --ink-subtle: #756052;
+  --text-primary: #271c15;
+  --text-secondary: #4c3a2e;
+  --text-muted: #756052;
+  --border-subtle: rgba(39,28,21,0.13);
+  --border-default: rgba(39,28,21,0.13);
+  --border-strong: rgba(39,28,21,0.25);
+  --border: rgba(39,28,21,0.13);
+  --brand-accent: #9a3412;
+  --brand-accent-hover: #7c2d12;
+  --brand-accent-soft: color-mix(in srgb, #9a3412 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #9a3412 30%, transparent);
+  --teal: #9a3412;
+  --shadow-sm: 0 2px 6px rgba(20,24,31,0.05);
+  --shadow-md: 0 8px 20px rgba(20,24,31,0.08);
+  --shadow-popover: 0 12px 30px rgba(20,24,31,0.14);
+  --hm-0: #ddd1c5;
+  --hm-1: color-mix(in srgb, #9a3412 28%, #fbf8f5);
+  --hm-2: color-mix(in srgb, #9a3412 52%, #fbf8f5);
+  --hm-3: color-mix(in srgb, #9a3412 78%, #fbf8f5);
+  --hm-4: #9a3412;
+}
+
+[data-theme="espresso"] body,
+[data-theme="espresso"] .app-shell {
+  background-color: #f2ece6;
+  color: #271c15;
+}
+
+[data-theme="espresso"] .sidebar {
+  background-color: #e8dfd6;
+  border-right-color: rgba(39,28,21,0.13);
+}
+
+[data-theme="espresso"] .dash-header-card,
+[data-theme="espresso"] .kpi-card,
+[data-theme="espresso"] .panel-card,
+[data-theme="espresso"] .courses-list-card,
+[data-theme="espresso"] .question-stage,
+[data-theme="espresso"] .nav-rail,
+[data-theme="espresso"] .qbank-toolbar,
+[data-theme="espresso"] .session-ribbon,
+[data-theme="espresso"] .mock-card,
+[data-theme="espresso"] .clincher-card,
+[data-theme="espresso"] .curr-module,
+[data-theme="espresso"] .lab-drawer,
+[data-theme="espresso"] .calc-card,
+[data-theme="espresso"] .cmdk-dialog,
+[data-theme="espresso"] .modal-dialog,
+[data-theme="espresso"] .ring-card,
+[data-theme="espresso"] .fc-face {
+  background-color: #fbf8f5;
+  border-color: rgba(39,28,21,0.13);
+  color: #271c15;
+}
+
+[data-theme="espresso"] .option-btn,
+[data-theme="espresso"] .quick-tile,
+[data-theme="espresso"] .course-row,
+[data-theme="espresso"] .icon-btn,
+[data-theme="espresso"] .tool-chip,
+[data-theme="espresso"] .filter-pill,
+[data-theme="espresso"] .cmdk-trigger,
+[data-theme="espresso"] .input-control,
+[data-theme="espresso"] .select-control,
+[data-theme="espresso"] .rx-notes-textarea {
+  background-color: #e8dfd6;
+  border-color: rgba(39,28,21,0.13);
+  color: #271c15;
+}
+
+[data-theme="espresso"] .option-btn:hover,
+[data-theme="espresso"] .quick-tile:hover,
+[data-theme="espresso"] .course-row:hover {
+  border-color: rgba(39,28,21,0.25);
+}
+
+[data-theme="espresso"] .nav-btn.active,
+[data-theme="espresso"] .filter-pill.active,
+[data-theme="espresso"] .lab-pill.active {
+  background-color: color-mix(in srgb, #9a3412 16%, transparent);
+  border-color: #9a3412;
+  color: #9a3412;
+}
+
+[data-theme="espresso"] .btn-primary {
+  background-color: #9a3412;
+  border-color: #9a3412;
+  color: #ffffff;
+}
+
+[data-theme="espresso"] .btn-primary:hover {
+  background-color: #7c2d12;
+  border-color: #7c2d12;
+}
+
+
+/* --- Theme: Apricot Dawn (Warm & Literary) --- */
+[data-theme="apricot"] {
+  --bg-canvas: #fbf1e8;
+  --bg-subtle: #f5e4d6;
+  --bg-surface: #fffaf5;
+  --bg-elevated: #ffffff;
+  --bg-muted: #ebd5c3;
+  --bg-glass: color-mix(in srgb, #fffaf5 88%, transparent);
+  --bg-sidebar: #f5e4d6;
+  --ink-primary: #2c1c12;
+  --ink-secondary: #523828;
+  --ink-muted: #7d604e;
+  --ink-subtle: #7d604e;
+  --text-primary: #2c1c12;
+  --text-secondary: #523828;
+  --text-muted: #7d604e;
+  --border-subtle: rgba(44,28,18,0.12);
+  --border-default: rgba(44,28,18,0.12);
+  --border-strong: rgba(44,28,18,0.24);
+  --border: rgba(44,28,18,0.12);
+  --brand-accent: #c2410c;
+  --brand-accent-hover: #9a3412;
+  --brand-accent-soft: color-mix(in srgb, #c2410c 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #c2410c 30%, transparent);
+  --teal: #c2410c;
+  --shadow-sm: 0 2px 6px rgba(20,24,31,0.05);
+  --shadow-md: 0 8px 20px rgba(20,24,31,0.08);
+  --shadow-popover: 0 12px 30px rgba(20,24,31,0.14);
+  --hm-0: #ebd5c3;
+  --hm-1: color-mix(in srgb, #c2410c 28%, #fffaf5);
+  --hm-2: color-mix(in srgb, #c2410c 52%, #fffaf5);
+  --hm-3: color-mix(in srgb, #c2410c 78%, #fffaf5);
+  --hm-4: #c2410c;
+}
+
+[data-theme="apricot"] body,
+[data-theme="apricot"] .app-shell {
+  background-color: #fbf1e8;
+  color: #2c1c12;
+}
+
+[data-theme="apricot"] .sidebar {
+  background-color: #f5e4d6;
+  border-right-color: rgba(44,28,18,0.12);
+}
+
+[data-theme="apricot"] .dash-header-card,
+[data-theme="apricot"] .kpi-card,
+[data-theme="apricot"] .panel-card,
+[data-theme="apricot"] .courses-list-card,
+[data-theme="apricot"] .question-stage,
+[data-theme="apricot"] .nav-rail,
+[data-theme="apricot"] .qbank-toolbar,
+[data-theme="apricot"] .session-ribbon,
+[data-theme="apricot"] .mock-card,
+[data-theme="apricot"] .clincher-card,
+[data-theme="apricot"] .curr-module,
+[data-theme="apricot"] .lab-drawer,
+[data-theme="apricot"] .calc-card,
+[data-theme="apricot"] .cmdk-dialog,
+[data-theme="apricot"] .modal-dialog,
+[data-theme="apricot"] .ring-card,
+[data-theme="apricot"] .fc-face {
+  background-color: #fffaf5;
+  border-color: rgba(44,28,18,0.12);
+  color: #2c1c12;
+}
+
+[data-theme="apricot"] .option-btn,
+[data-theme="apricot"] .quick-tile,
+[data-theme="apricot"] .course-row,
+[data-theme="apricot"] .icon-btn,
+[data-theme="apricot"] .tool-chip,
+[data-theme="apricot"] .filter-pill,
+[data-theme="apricot"] .cmdk-trigger,
+[data-theme="apricot"] .input-control,
+[data-theme="apricot"] .select-control,
+[data-theme="apricot"] .rx-notes-textarea {
+  background-color: #f5e4d6;
+  border-color: rgba(44,28,18,0.12);
+  color: #2c1c12;
+}
+
+[data-theme="apricot"] .option-btn:hover,
+[data-theme="apricot"] .quick-tile:hover,
+[data-theme="apricot"] .course-row:hover {
+  border-color: rgba(44,28,18,0.24);
+}
+
+[data-theme="apricot"] .nav-btn.active,
+[data-theme="apricot"] .filter-pill.active,
+[data-theme="apricot"] .lab-pill.active {
+  background-color: color-mix(in srgb, #c2410c 16%, transparent);
+  border-color: #c2410c;
+  color: #c2410c;
+}
+
+[data-theme="apricot"] .btn-primary {
+  background-color: #c2410c;
+  border-color: #c2410c;
+  color: #ffffff;
+}
+
+[data-theme="apricot"] .btn-primary:hover {
+  background-color: #9a3412;
+  border-color: #9a3412;
+}
+
+
+/* --- Theme: Lavender Mist (Warm & Literary) --- */
+[data-theme="lavender"] {
+  --bg-canvas: #f3f0fa;
+  --bg-subtle: #e8e2f6;
+  --bg-surface: #faf8ff;
+  --bg-elevated: #ffffff;
+  --bg-muted: #dcd3f0;
+  --bg-glass: color-mix(in srgb, #faf8ff 88%, transparent);
+  --bg-sidebar: #e8e2f6;
+  --ink-primary: #1e1633;
+  --ink-secondary: #3e335c;
+  --ink-muted: #695d87;
+  --ink-subtle: #695d87;
+  --text-primary: #1e1633;
+  --text-secondary: #3e335c;
+  --text-muted: #695d87;
+  --border-subtle: rgba(30,22,51,0.12);
+  --border-default: rgba(30,22,51,0.12);
+  --border-strong: rgba(30,22,51,0.24);
+  --border: rgba(30,22,51,0.12);
+  --brand-accent: #7c3aed;
+  --brand-accent-hover: #6d28d9;
+  --brand-accent-soft: color-mix(in srgb, #7c3aed 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #7c3aed 30%, transparent);
+  --teal: #7c3aed;
+  --shadow-sm: 0 2px 6px rgba(20,24,31,0.05);
+  --shadow-md: 0 8px 20px rgba(20,24,31,0.08);
+  --shadow-popover: 0 12px 30px rgba(20,24,31,0.14);
+  --hm-0: #dcd3f0;
+  --hm-1: color-mix(in srgb, #7c3aed 28%, #faf8ff);
+  --hm-2: color-mix(in srgb, #7c3aed 52%, #faf8ff);
+  --hm-3: color-mix(in srgb, #7c3aed 78%, #faf8ff);
+  --hm-4: #7c3aed;
+}
+
+[data-theme="lavender"] body,
+[data-theme="lavender"] .app-shell {
+  background-color: #f3f0fa;
+  color: #1e1633;
+}
+
+[data-theme="lavender"] .sidebar {
+  background-color: #e8e2f6;
+  border-right-color: rgba(30,22,51,0.12);
+}
+
+[data-theme="lavender"] .dash-header-card,
+[data-theme="lavender"] .kpi-card,
+[data-theme="lavender"] .panel-card,
+[data-theme="lavender"] .courses-list-card,
+[data-theme="lavender"] .question-stage,
+[data-theme="lavender"] .nav-rail,
+[data-theme="lavender"] .qbank-toolbar,
+[data-theme="lavender"] .session-ribbon,
+[data-theme="lavender"] .mock-card,
+[data-theme="lavender"] .clincher-card,
+[data-theme="lavender"] .curr-module,
+[data-theme="lavender"] .lab-drawer,
+[data-theme="lavender"] .calc-card,
+[data-theme="lavender"] .cmdk-dialog,
+[data-theme="lavender"] .modal-dialog,
+[data-theme="lavender"] .ring-card,
+[data-theme="lavender"] .fc-face {
+  background-color: #faf8ff;
+  border-color: rgba(30,22,51,0.12);
+  color: #1e1633;
+}
+
+[data-theme="lavender"] .option-btn,
+[data-theme="lavender"] .quick-tile,
+[data-theme="lavender"] .course-row,
+[data-theme="lavender"] .icon-btn,
+[data-theme="lavender"] .tool-chip,
+[data-theme="lavender"] .filter-pill,
+[data-theme="lavender"] .cmdk-trigger,
+[data-theme="lavender"] .input-control,
+[data-theme="lavender"] .select-control,
+[data-theme="lavender"] .rx-notes-textarea {
+  background-color: #e8e2f6;
+  border-color: rgba(30,22,51,0.12);
+  color: #1e1633;
+}
+
+[data-theme="lavender"] .option-btn:hover,
+[data-theme="lavender"] .quick-tile:hover,
+[data-theme="lavender"] .course-row:hover {
+  border-color: rgba(30,22,51,0.24);
+}
+
+[data-theme="lavender"] .nav-btn.active,
+[data-theme="lavender"] .filter-pill.active,
+[data-theme="lavender"] .lab-pill.active {
+  background-color: color-mix(in srgb, #7c3aed 16%, transparent);
+  border-color: #7c3aed;
+  color: #7c3aed;
+}
+
+[data-theme="lavender"] .btn-primary {
+  background-color: #7c3aed;
+  border-color: #7c3aed;
+  color: #ffffff;
+}
+
+[data-theme="lavender"] .btn-primary:hover {
+  background-color: #6d28d9;
+  border-color: #6d28d9;
+}
+
+
+/* --- Theme: Nordic Frost (Warm & Literary) --- */
+[data-theme="nordic"] {
+  --bg-canvas: #edf1f5;
+  --bg-subtle: #e2e8f0;
+  --bg-surface: #f8fafc;
+  --bg-elevated: #ffffff;
+  --bg-muted: #d5dde7;
+  --bg-glass: color-mix(in srgb, #f8fafc 88%, transparent);
+  --bg-sidebar: #e2e8f0;
+  --ink-primary: #1a2332;
+  --ink-secondary: #37475c;
+  --ink-muted: #5e7087;
+  --ink-subtle: #5e7087;
+  --text-primary: #1a2332;
+  --text-secondary: #37475c;
+  --text-muted: #5e7087;
+  --border-subtle: rgba(26,35,50,0.12);
+  --border-default: rgba(26,35,50,0.12);
+  --border-strong: rgba(26,35,50,0.24);
+  --border: rgba(26,35,50,0.12);
+  --brand-accent: #0f766e;
+  --brand-accent-hover: #115e59;
+  --brand-accent-soft: color-mix(in srgb, #0f766e 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #0f766e 30%, transparent);
+  --teal: #0f766e;
+  --shadow-sm: 0 2px 6px rgba(20,24,31,0.05);
+  --shadow-md: 0 8px 20px rgba(20,24,31,0.08);
+  --shadow-popover: 0 12px 30px rgba(20,24,31,0.14);
+  --hm-0: #d5dde7;
+  --hm-1: color-mix(in srgb, #0f766e 28%, #f8fafc);
+  --hm-2: color-mix(in srgb, #0f766e 52%, #f8fafc);
+  --hm-3: color-mix(in srgb, #0f766e 78%, #f8fafc);
+  --hm-4: #0f766e;
+}
+
+[data-theme="nordic"] body,
+[data-theme="nordic"] .app-shell {
+  background-color: #edf1f5;
+  color: #1a2332;
+}
+
+[data-theme="nordic"] .sidebar {
+  background-color: #e2e8f0;
+  border-right-color: rgba(26,35,50,0.12);
+}
+
+[data-theme="nordic"] .dash-header-card,
+[data-theme="nordic"] .kpi-card,
+[data-theme="nordic"] .panel-card,
+[data-theme="nordic"] .courses-list-card,
+[data-theme="nordic"] .question-stage,
+[data-theme="nordic"] .nav-rail,
+[data-theme="nordic"] .qbank-toolbar,
+[data-theme="nordic"] .session-ribbon,
+[data-theme="nordic"] .mock-card,
+[data-theme="nordic"] .clincher-card,
+[data-theme="nordic"] .curr-module,
+[data-theme="nordic"] .lab-drawer,
+[data-theme="nordic"] .calc-card,
+[data-theme="nordic"] .cmdk-dialog,
+[data-theme="nordic"] .modal-dialog,
+[data-theme="nordic"] .ring-card,
+[data-theme="nordic"] .fc-face {
+  background-color: #f8fafc;
+  border-color: rgba(26,35,50,0.12);
+  color: #1a2332;
+}
+
+[data-theme="nordic"] .option-btn,
+[data-theme="nordic"] .quick-tile,
+[data-theme="nordic"] .course-row,
+[data-theme="nordic"] .icon-btn,
+[data-theme="nordic"] .tool-chip,
+[data-theme="nordic"] .filter-pill,
+[data-theme="nordic"] .cmdk-trigger,
+[data-theme="nordic"] .input-control,
+[data-theme="nordic"] .select-control,
+[data-theme="nordic"] .rx-notes-textarea {
+  background-color: #e2e8f0;
+  border-color: rgba(26,35,50,0.12);
+  color: #1a2332;
+}
+
+[data-theme="nordic"] .option-btn:hover,
+[data-theme="nordic"] .quick-tile:hover,
+[data-theme="nordic"] .course-row:hover {
+  border-color: rgba(26,35,50,0.24);
+}
+
+[data-theme="nordic"] .nav-btn.active,
+[data-theme="nordic"] .filter-pill.active,
+[data-theme="nordic"] .lab-pill.active {
+  background-color: color-mix(in srgb, #0f766e 16%, transparent);
+  border-color: #0f766e;
+  color: #0f766e;
+}
+
+[data-theme="nordic"] .btn-primary {
+  background-color: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+[data-theme="nordic"] .btn-primary:hover {
+  background-color: #115e59;
+  border-color: #115e59;
+}
+
+
+/* --- Theme: Midnight Teal (Clinical Dark) --- */
+[data-theme="midnight"] {
+  --bg-canvas: #061317;
+  --bg-subtle: #0a1c22;
+  --bg-surface: #0e242b;
+  --bg-elevated: #132e37;
+  --bg-muted: #193944;
+  --bg-glass: color-mix(in srgb, #0e242b 88%, transparent);
+  --bg-sidebar: #0a1c22;
+  --ink-primary: #ecfeff;
+  --ink-secondary: #bae6fd;
+  --ink-muted: #7da8b8;
+  --ink-subtle: #7da8b8;
+  --text-primary: #ecfeff;
+  --text-secondary: #bae6fd;
+  --text-muted: #7da8b8;
+  --border-subtle: rgba(186,230,253,0.13);
+  --border-default: rgba(186,230,253,0.13);
+  --border-strong: rgba(186,230,253,0.25);
+  --border: rgba(186,230,253,0.13);
+  --brand-accent: #2dd4bf;
+  --brand-accent-hover: #5eead4;
+  --brand-accent-soft: color-mix(in srgb, #2dd4bf 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #2dd4bf 30%, transparent);
+  --teal: #2dd4bf;
+  --shadow-sm: 0 2px 10px rgba(0,0,0,0.45);
+  --shadow-md: 0 10px 26px rgba(0,0,0,0.55);
+  --shadow-popover: 0 16px 38px rgba(0,0,0,0.68);
+  --hm-0: #193944;
+  --hm-1: color-mix(in srgb, #2dd4bf 28%, #0e242b);
+  --hm-2: color-mix(in srgb, #2dd4bf 52%, #0e242b);
+  --hm-3: color-mix(in srgb, #2dd4bf 78%, #0e242b);
+  --hm-4: #2dd4bf;
+}
+
+[data-theme="midnight"] body,
+[data-theme="midnight"] .app-shell {
+  background-color: #061317;
+  color: #ecfeff;
+}
+
+[data-theme="midnight"] .sidebar {
+  background-color: #0a1c22;
+  border-right-color: rgba(186,230,253,0.13);
+}
+
+[data-theme="midnight"] .dash-header-card,
+[data-theme="midnight"] .kpi-card,
+[data-theme="midnight"] .panel-card,
+[data-theme="midnight"] .courses-list-card,
+[data-theme="midnight"] .question-stage,
+[data-theme="midnight"] .nav-rail,
+[data-theme="midnight"] .qbank-toolbar,
+[data-theme="midnight"] .session-ribbon,
+[data-theme="midnight"] .mock-card,
+[data-theme="midnight"] .clincher-card,
+[data-theme="midnight"] .curr-module,
+[data-theme="midnight"] .lab-drawer,
+[data-theme="midnight"] .calc-card,
+[data-theme="midnight"] .cmdk-dialog,
+[data-theme="midnight"] .modal-dialog,
+[data-theme="midnight"] .ring-card,
+[data-theme="midnight"] .fc-face {
+  background-color: #0e242b;
+  border-color: rgba(186,230,253,0.13);
+  color: #ecfeff;
+}
+
+[data-theme="midnight"] .option-btn,
+[data-theme="midnight"] .quick-tile,
+[data-theme="midnight"] .course-row,
+[data-theme="midnight"] .icon-btn,
+[data-theme="midnight"] .tool-chip,
+[data-theme="midnight"] .filter-pill,
+[data-theme="midnight"] .cmdk-trigger,
+[data-theme="midnight"] .input-control,
+[data-theme="midnight"] .select-control,
+[data-theme="midnight"] .rx-notes-textarea {
+  background-color: #132e37;
+  border-color: rgba(186,230,253,0.13);
+  color: #ecfeff;
+}
+
+[data-theme="midnight"] .option-btn:hover,
+[data-theme="midnight"] .quick-tile:hover,
+[data-theme="midnight"] .course-row:hover {
+  border-color: rgba(186,230,253,0.25);
+}
+
+[data-theme="midnight"] .nav-btn.active,
+[data-theme="midnight"] .filter-pill.active,
+[data-theme="midnight"] .lab-pill.active {
+  background-color: color-mix(in srgb, #2dd4bf 16%, transparent);
+  border-color: #2dd4bf;
+  color: #2dd4bf;
+}
+
+[data-theme="midnight"] .btn-primary {
+  background-color: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #041311;
+}
+
+[data-theme="midnight"] .btn-primary:hover {
+  background-color: #5eead4;
+  border-color: #5eead4;
+}
+
+
+/* --- Theme: Obsidian Indigo (Clinical Dark) --- */
+[data-theme="indigo"] {
+  --bg-canvas: #0b0e1c;
+  --bg-subtle: #11162b;
+  --bg-surface: #161c36;
+  --bg-elevated: #1d2444;
+  --bg-muted: #242d54;
+  --bg-glass: color-mix(in srgb, #161c36 88%, transparent);
+  --bg-sidebar: #11162b;
+  --ink-primary: #eef2ff;
+  --ink-secondary: #c7d2fe;
+  --ink-muted: #8b95c9;
+  --ink-subtle: #8b95c9;
+  --text-primary: #eef2ff;
+  --text-secondary: #c7d2fe;
+  --text-muted: #8b95c9;
+  --border-subtle: rgba(199,210,254,0.13);
+  --border-default: rgba(199,210,254,0.13);
+  --border-strong: rgba(199,210,254,0.25);
+  --border: rgba(199,210,254,0.13);
+  --brand-accent: #818cf8;
+  --brand-accent-hover: #a5b4fc;
+  --brand-accent-soft: color-mix(in srgb, #818cf8 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #818cf8 30%, transparent);
+  --teal: #818cf8;
+  --shadow-sm: 0 2px 10px rgba(0,0,0,0.45);
+  --shadow-md: 0 10px 26px rgba(0,0,0,0.55);
+  --shadow-popover: 0 16px 38px rgba(0,0,0,0.68);
+  --hm-0: #242d54;
+  --hm-1: color-mix(in srgb, #818cf8 28%, #161c36);
+  --hm-2: color-mix(in srgb, #818cf8 52%, #161c36);
+  --hm-3: color-mix(in srgb, #818cf8 78%, #161c36);
+  --hm-4: #818cf8;
+}
+
+[data-theme="indigo"] body,
+[data-theme="indigo"] .app-shell {
+  background-color: #0b0e1c;
+  color: #eef2ff;
+}
+
+[data-theme="indigo"] .sidebar {
+  background-color: #11162b;
+  border-right-color: rgba(199,210,254,0.13);
+}
+
+[data-theme="indigo"] .dash-header-card,
+[data-theme="indigo"] .kpi-card,
+[data-theme="indigo"] .panel-card,
+[data-theme="indigo"] .courses-list-card,
+[data-theme="indigo"] .question-stage,
+[data-theme="indigo"] .nav-rail,
+[data-theme="indigo"] .qbank-toolbar,
+[data-theme="indigo"] .session-ribbon,
+[data-theme="indigo"] .mock-card,
+[data-theme="indigo"] .clincher-card,
+[data-theme="indigo"] .curr-module,
+[data-theme="indigo"] .lab-drawer,
+[data-theme="indigo"] .calc-card,
+[data-theme="indigo"] .cmdk-dialog,
+[data-theme="indigo"] .modal-dialog,
+[data-theme="indigo"] .ring-card,
+[data-theme="indigo"] .fc-face {
+  background-color: #161c36;
+  border-color: rgba(199,210,254,0.13);
+  color: #eef2ff;
+}
+
+[data-theme="indigo"] .option-btn,
+[data-theme="indigo"] .quick-tile,
+[data-theme="indigo"] .course-row,
+[data-theme="indigo"] .icon-btn,
+[data-theme="indigo"] .tool-chip,
+[data-theme="indigo"] .filter-pill,
+[data-theme="indigo"] .cmdk-trigger,
+[data-theme="indigo"] .input-control,
+[data-theme="indigo"] .select-control,
+[data-theme="indigo"] .rx-notes-textarea {
+  background-color: #1d2444;
+  border-color: rgba(199,210,254,0.13);
+  color: #eef2ff;
+}
+
+[data-theme="indigo"] .option-btn:hover,
+[data-theme="indigo"] .quick-tile:hover,
+[data-theme="indigo"] .course-row:hover {
+  border-color: rgba(199,210,254,0.25);
+}
+
+[data-theme="indigo"] .nav-btn.active,
+[data-theme="indigo"] .filter-pill.active,
+[data-theme="indigo"] .lab-pill.active {
+  background-color: color-mix(in srgb, #818cf8 16%, transparent);
+  border-color: #818cf8;
+  color: #818cf8;
+}
+
+[data-theme="indigo"] .btn-primary {
+  background-color: #818cf8;
+  border-color: #818cf8;
+  color: #041311;
+}
+
+[data-theme="indigo"] .btn-primary:hover {
+  background-color: #a5b4fc;
+  border-color: #a5b4fc;
+}
+
+
+/* --- Theme: Forest Canopy (Clinical Dark) --- */
+[data-theme="forest"] {
+  --bg-canvas: #09140f;
+  --bg-subtle: #0e1e17;
+  --bg-surface: #13261d;
+  --bg-elevated: #193126;
+  --bg-muted: #203d30;
+  --bg-glass: color-mix(in srgb, #13261d 88%, transparent);
+  --bg-sidebar: #0e1e17;
+  --ink-primary: #ecfdf5;
+  --ink-secondary: #bbf7d0;
+  --ink-muted: #7ca892;
+  --ink-subtle: #7ca892;
+  --text-primary: #ecfdf5;
+  --text-secondary: #bbf7d0;
+  --text-muted: #7ca892;
+  --border-subtle: rgba(187,247,208,0.13);
+  --border-default: rgba(187,247,208,0.13);
+  --border-strong: rgba(187,247,208,0.25);
+  --border: rgba(187,247,208,0.13);
+  --brand-accent: #34d399;
+  --brand-accent-hover: #6ee7b7;
+  --brand-accent-soft: color-mix(in srgb, #34d399 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #34d399 30%, transparent);
+  --teal: #34d399;
+  --shadow-sm: 0 2px 10px rgba(0,0,0,0.45);
+  --shadow-md: 0 10px 26px rgba(0,0,0,0.55);
+  --shadow-popover: 0 16px 38px rgba(0,0,0,0.68);
+  --hm-0: #203d30;
+  --hm-1: color-mix(in srgb, #34d399 28%, #13261d);
+  --hm-2: color-mix(in srgb, #34d399 52%, #13261d);
+  --hm-3: color-mix(in srgb, #34d399 78%, #13261d);
+  --hm-4: #34d399;
+}
+
+[data-theme="forest"] body,
+[data-theme="forest"] .app-shell {
+  background-color: #09140f;
+  color: #ecfdf5;
+}
+
+[data-theme="forest"] .sidebar {
+  background-color: #0e1e17;
+  border-right-color: rgba(187,247,208,0.13);
+}
+
+[data-theme="forest"] .dash-header-card,
+[data-theme="forest"] .kpi-card,
+[data-theme="forest"] .panel-card,
+[data-theme="forest"] .courses-list-card,
+[data-theme="forest"] .question-stage,
+[data-theme="forest"] .nav-rail,
+[data-theme="forest"] .qbank-toolbar,
+[data-theme="forest"] .session-ribbon,
+[data-theme="forest"] .mock-card,
+[data-theme="forest"] .clincher-card,
+[data-theme="forest"] .curr-module,
+[data-theme="forest"] .lab-drawer,
+[data-theme="forest"] .calc-card,
+[data-theme="forest"] .cmdk-dialog,
+[data-theme="forest"] .modal-dialog,
+[data-theme="forest"] .ring-card,
+[data-theme="forest"] .fc-face {
+  background-color: #13261d;
+  border-color: rgba(187,247,208,0.13);
+  color: #ecfdf5;
+}
+
+[data-theme="forest"] .option-btn,
+[data-theme="forest"] .quick-tile,
+[data-theme="forest"] .course-row,
+[data-theme="forest"] .icon-btn,
+[data-theme="forest"] .tool-chip,
+[data-theme="forest"] .filter-pill,
+[data-theme="forest"] .cmdk-trigger,
+[data-theme="forest"] .input-control,
+[data-theme="forest"] .select-control,
+[data-theme="forest"] .rx-notes-textarea {
+  background-color: #193126;
+  border-color: rgba(187,247,208,0.13);
+  color: #ecfdf5;
+}
+
+[data-theme="forest"] .option-btn:hover,
+[data-theme="forest"] .quick-tile:hover,
+[data-theme="forest"] .course-row:hover {
+  border-color: rgba(187,247,208,0.25);
+}
+
+[data-theme="forest"] .nav-btn.active,
+[data-theme="forest"] .filter-pill.active,
+[data-theme="forest"] .lab-pill.active {
+  background-color: color-mix(in srgb, #34d399 16%, transparent);
+  border-color: #34d399;
+  color: #34d399;
+}
+
+[data-theme="forest"] .btn-primary {
+  background-color: #34d399;
+  border-color: #34d399;
+  color: #041311;
+}
+
+[data-theme="forest"] .btn-primary:hover {
+  background-color: #6ee7b7;
+  border-color: #6ee7b7;
+}
+
+
+/* --- Theme: Burgundy Study (Clinical Dark) --- */
+[data-theme="burgundy"] {
+  --bg-canvas: #160a0e;
+  --bg-subtle: #200f15;
+  --bg-surface: #29141c;
+  --bg-elevated: #341a24;
+  --bg-muted: #40212d;
+  --bg-glass: color-mix(in srgb, #29141c 88%, transparent);
+  --bg-sidebar: #200f15;
+  --ink-primary: #fff1f2;
+  --ink-secondary: #fecdd3;
+  --ink-muted: #b88692;
+  --ink-subtle: #b88692;
+  --text-primary: #fff1f2;
+  --text-secondary: #fecdd3;
+  --text-muted: #b88692;
+  --border-subtle: rgba(254,205,211,0.13);
+  --border-default: rgba(254,205,211,0.13);
+  --border-strong: rgba(254,205,211,0.25);
+  --border: rgba(254,205,211,0.13);
+  --brand-accent: #fb7185;
+  --brand-accent-hover: #fda4af;
+  --brand-accent-soft: color-mix(in srgb, #fb7185 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #fb7185 30%, transparent);
+  --teal: #fb7185;
+  --shadow-sm: 0 2px 10px rgba(0,0,0,0.45);
+  --shadow-md: 0 10px 26px rgba(0,0,0,0.55);
+  --shadow-popover: 0 16px 38px rgba(0,0,0,0.68);
+  --hm-0: #40212d;
+  --hm-1: color-mix(in srgb, #fb7185 28%, #29141c);
+  --hm-2: color-mix(in srgb, #fb7185 52%, #29141c);
+  --hm-3: color-mix(in srgb, #fb7185 78%, #29141c);
+  --hm-4: #fb7185;
+}
+
+[data-theme="burgundy"] body,
+[data-theme="burgundy"] .app-shell {
+  background-color: #160a0e;
+  color: #fff1f2;
+}
+
+[data-theme="burgundy"] .sidebar {
+  background-color: #200f15;
+  border-right-color: rgba(254,205,211,0.13);
+}
+
+[data-theme="burgundy"] .dash-header-card,
+[data-theme="burgundy"] .kpi-card,
+[data-theme="burgundy"] .panel-card,
+[data-theme="burgundy"] .courses-list-card,
+[data-theme="burgundy"] .question-stage,
+[data-theme="burgundy"] .nav-rail,
+[data-theme="burgundy"] .qbank-toolbar,
+[data-theme="burgundy"] .session-ribbon,
+[data-theme="burgundy"] .mock-card,
+[data-theme="burgundy"] .clincher-card,
+[data-theme="burgundy"] .curr-module,
+[data-theme="burgundy"] .lab-drawer,
+[data-theme="burgundy"] .calc-card,
+[data-theme="burgundy"] .cmdk-dialog,
+[data-theme="burgundy"] .modal-dialog,
+[data-theme="burgundy"] .ring-card,
+[data-theme="burgundy"] .fc-face {
+  background-color: #29141c;
+  border-color: rgba(254,205,211,0.13);
+  color: #fff1f2;
+}
+
+[data-theme="burgundy"] .option-btn,
+[data-theme="burgundy"] .quick-tile,
+[data-theme="burgundy"] .course-row,
+[data-theme="burgundy"] .icon-btn,
+[data-theme="burgundy"] .tool-chip,
+[data-theme="burgundy"] .filter-pill,
+[data-theme="burgundy"] .cmdk-trigger,
+[data-theme="burgundy"] .input-control,
+[data-theme="burgundy"] .select-control,
+[data-theme="burgundy"] .rx-notes-textarea {
+  background-color: #341a24;
+  border-color: rgba(254,205,211,0.13);
+  color: #fff1f2;
+}
+
+[data-theme="burgundy"] .option-btn:hover,
+[data-theme="burgundy"] .quick-tile:hover,
+[data-theme="burgundy"] .course-row:hover {
+  border-color: rgba(254,205,211,0.25);
+}
+
+[data-theme="burgundy"] .nav-btn.active,
+[data-theme="burgundy"] .filter-pill.active,
+[data-theme="burgundy"] .lab-pill.active {
+  background-color: color-mix(in srgb, #fb7185 16%, transparent);
+  border-color: #fb7185;
+  color: #fb7185;
+}
+
+[data-theme="burgundy"] .btn-primary {
+  background-color: #fb7185;
+  border-color: #fb7185;
+  color: #041311;
+}
+
+[data-theme="burgundy"] .btn-primary:hover {
+  background-color: #fda4af;
+  border-color: #fda4af;
+}
+
+
+/* --- Theme: Nord Aurora (Designer Dark) --- */
+[data-theme="nord"] {
+  --bg-canvas: #242933;
+  --bg-subtle: #2a303c;
+  --bg-surface: #2e3440;
+  --bg-elevated: #3b4252;
+  --bg-muted: #434c5e;
+  --bg-glass: color-mix(in srgb, #2e3440 88%, transparent);
+  --bg-sidebar: #2a303c;
+  --ink-primary: #eceff4;
+  --ink-secondary: #d8dee9;
+  --ink-muted: #9aa5b8;
+  --ink-subtle: #9aa5b8;
+  --text-primary: #eceff4;
+  --text-secondary: #d8dee9;
+  --text-muted: #9aa5b8;
+  --border-subtle: rgba(236,239,244,0.12);
+  --border-default: rgba(236,239,244,0.12);
+  --border-strong: rgba(236,239,244,0.24);
+  --border: rgba(236,239,244,0.12);
+  --brand-accent: #88c0d0;
+  --brand-accent-hover: #8fbcbb;
+  --brand-accent-soft: color-mix(in srgb, #88c0d0 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #88c0d0 30%, transparent);
+  --teal: #88c0d0;
+  --shadow-sm: 0 2px 10px rgba(0,0,0,0.45);
+  --shadow-md: 0 10px 26px rgba(0,0,0,0.55);
+  --shadow-popover: 0 16px 38px rgba(0,0,0,0.68);
+  --hm-0: #434c5e;
+  --hm-1: color-mix(in srgb, #88c0d0 28%, #2e3440);
+  --hm-2: color-mix(in srgb, #88c0d0 52%, #2e3440);
+  --hm-3: color-mix(in srgb, #88c0d0 78%, #2e3440);
+  --hm-4: #88c0d0;
+}
+
+[data-theme="nord"] body,
+[data-theme="nord"] .app-shell {
+  background-color: #242933;
+  color: #eceff4;
+}
+
+[data-theme="nord"] .sidebar {
+  background-color: #2a303c;
+  border-right-color: rgba(236,239,244,0.12);
+}
+
+[data-theme="nord"] .dash-header-card,
+[data-theme="nord"] .kpi-card,
+[data-theme="nord"] .panel-card,
+[data-theme="nord"] .courses-list-card,
+[data-theme="nord"] .question-stage,
+[data-theme="nord"] .nav-rail,
+[data-theme="nord"] .qbank-toolbar,
+[data-theme="nord"] .session-ribbon,
+[data-theme="nord"] .mock-card,
+[data-theme="nord"] .clincher-card,
+[data-theme="nord"] .curr-module,
+[data-theme="nord"] .lab-drawer,
+[data-theme="nord"] .calc-card,
+[data-theme="nord"] .cmdk-dialog,
+[data-theme="nord"] .modal-dialog,
+[data-theme="nord"] .ring-card,
+[data-theme="nord"] .fc-face {
+  background-color: #2e3440;
+  border-color: rgba(236,239,244,0.12);
+  color: #eceff4;
+}
+
+[data-theme="nord"] .option-btn,
+[data-theme="nord"] .quick-tile,
+[data-theme="nord"] .course-row,
+[data-theme="nord"] .icon-btn,
+[data-theme="nord"] .tool-chip,
+[data-theme="nord"] .filter-pill,
+[data-theme="nord"] .cmdk-trigger,
+[data-theme="nord"] .input-control,
+[data-theme="nord"] .select-control,
+[data-theme="nord"] .rx-notes-textarea {
+  background-color: #3b4252;
+  border-color: rgba(236,239,244,0.12);
+  color: #eceff4;
+}
+
+[data-theme="nord"] .option-btn:hover,
+[data-theme="nord"] .quick-tile:hover,
+[data-theme="nord"] .course-row:hover {
+  border-color: rgba(236,239,244,0.24);
+}
+
+[data-theme="nord"] .nav-btn.active,
+[data-theme="nord"] .filter-pill.active,
+[data-theme="nord"] .lab-pill.active {
+  background-color: color-mix(in srgb, #88c0d0 16%, transparent);
+  border-color: #88c0d0;
+  color: #88c0d0;
+}
+
+[data-theme="nord"] .btn-primary {
+  background-color: #88c0d0;
+  border-color: #88c0d0;
+  color: #041311;
+}
+
+[data-theme="nord"] .btn-primary:hover {
+  background-color: #8fbcbb;
+  border-color: #8fbcbb;
+}
+
+
+/* --- Theme: Tokyo Night (Designer Dark) --- */
+[data-theme="tokyo"] {
+  --bg-canvas: #16161e;
+  --bg-subtle: #1a1b26;
+  --bg-surface: #1f2335;
+  --bg-elevated: #24283b;
+  --bg-muted: #292e42;
+  --bg-glass: color-mix(in srgb, #1f2335 88%, transparent);
+  --bg-sidebar: #1a1b26;
+  --ink-primary: #c0caf5;
+  --ink-secondary: #a9b1d6;
+  --ink-muted: #737aa2;
+  --ink-subtle: #737aa2;
+  --text-primary: #c0caf5;
+  --text-secondary: #a9b1d6;
+  --text-muted: #737aa2;
+  --border-subtle: rgba(192,202,245,0.13);
+  --border-default: rgba(192,202,245,0.13);
+  --border-strong: rgba(192,202,245,0.25);
+  --border: rgba(192,202,245,0.13);
+  --brand-accent: #7aa2f7;
+  --brand-accent-hover: #7dcfff;
+  --brand-accent-soft: color-mix(in srgb, #7aa2f7 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #7aa2f7 30%, transparent);
+  --teal: #7aa2f7;
+  --shadow-sm: 0 2px 10px rgba(0,0,0,0.45);
+  --shadow-md: 0 10px 26px rgba(0,0,0,0.55);
+  --shadow-popover: 0 16px 38px rgba(0,0,0,0.68);
+  --hm-0: #292e42;
+  --hm-1: color-mix(in srgb, #7aa2f7 28%, #1f2335);
+  --hm-2: color-mix(in srgb, #7aa2f7 52%, #1f2335);
+  --hm-3: color-mix(in srgb, #7aa2f7 78%, #1f2335);
+  --hm-4: #7aa2f7;
+}
+
+[data-theme="tokyo"] body,
+[data-theme="tokyo"] .app-shell {
+  background-color: #16161e;
+  color: #c0caf5;
+}
+
+[data-theme="tokyo"] .sidebar {
+  background-color: #1a1b26;
+  border-right-color: rgba(192,202,245,0.13);
+}
+
+[data-theme="tokyo"] .dash-header-card,
+[data-theme="tokyo"] .kpi-card,
+[data-theme="tokyo"] .panel-card,
+[data-theme="tokyo"] .courses-list-card,
+[data-theme="tokyo"] .question-stage,
+[data-theme="tokyo"] .nav-rail,
+[data-theme="tokyo"] .qbank-toolbar,
+[data-theme="tokyo"] .session-ribbon,
+[data-theme="tokyo"] .mock-card,
+[data-theme="tokyo"] .clincher-card,
+[data-theme="tokyo"] .curr-module,
+[data-theme="tokyo"] .lab-drawer,
+[data-theme="tokyo"] .calc-card,
+[data-theme="tokyo"] .cmdk-dialog,
+[data-theme="tokyo"] .modal-dialog,
+[data-theme="tokyo"] .ring-card,
+[data-theme="tokyo"] .fc-face {
+  background-color: #1f2335;
+  border-color: rgba(192,202,245,0.13);
+  color: #c0caf5;
+}
+
+[data-theme="tokyo"] .option-btn,
+[data-theme="tokyo"] .quick-tile,
+[data-theme="tokyo"] .course-row,
+[data-theme="tokyo"] .icon-btn,
+[data-theme="tokyo"] .tool-chip,
+[data-theme="tokyo"] .filter-pill,
+[data-theme="tokyo"] .cmdk-trigger,
+[data-theme="tokyo"] .input-control,
+[data-theme="tokyo"] .select-control,
+[data-theme="tokyo"] .rx-notes-textarea {
+  background-color: #24283b;
+  border-color: rgba(192,202,245,0.13);
+  color: #c0caf5;
+}
+
+[data-theme="tokyo"] .option-btn:hover,
+[data-theme="tokyo"] .quick-tile:hover,
+[data-theme="tokyo"] .course-row:hover {
+  border-color: rgba(192,202,245,0.25);
+}
+
+[data-theme="tokyo"] .nav-btn.active,
+[data-theme="tokyo"] .filter-pill.active,
+[data-theme="tokyo"] .lab-pill.active {
+  background-color: color-mix(in srgb, #7aa2f7 16%, transparent);
+  border-color: #7aa2f7;
+  color: #7aa2f7;
+}
+
+[data-theme="tokyo"] .btn-primary {
+  background-color: #7aa2f7;
+  border-color: #7aa2f7;
+  color: #041311;
+}
+
+[data-theme="tokyo"] .btn-primary:hover {
+  background-color: #7dcfff;
+  border-color: #7dcfff;
+}
+
+
+/* --- Theme: Dracula Clinical (Designer Dark) --- */
+[data-theme="dracula"] {
+  --bg-canvas: #1e1f29;
+  --bg-subtle: #242634;
+  --bg-surface: #282a36;
+  --bg-elevated: #313444;
+  --bg-muted: #3b3e52;
+  --bg-glass: color-mix(in srgb, #282a36 88%, transparent);
+  --bg-sidebar: #242634;
+  --ink-primary: #f8f8f2;
+  --ink-secondary: #d6d8e8;
+  --ink-muted: #989cb8;
+  --ink-subtle: #989cb8;
+  --text-primary: #f8f8f2;
+  --text-secondary: #d6d8e8;
+  --text-muted: #989cb8;
+  --border-subtle: rgba(248,248,242,0.12);
+  --border-default: rgba(248,248,242,0.12);
+  --border-strong: rgba(248,248,242,0.24);
+  --border: rgba(248,248,242,0.12);
+  --brand-accent: #bd93f9;
+  --brand-accent-hover: #8be9fd;
+  --brand-accent-soft: color-mix(in srgb, #bd93f9 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #bd93f9 30%, transparent);
+  --teal: #bd93f9;
+  --shadow-sm: 0 2px 10px rgba(0,0,0,0.45);
+  --shadow-md: 0 10px 26px rgba(0,0,0,0.55);
+  --shadow-popover: 0 16px 38px rgba(0,0,0,0.68);
+  --hm-0: #3b3e52;
+  --hm-1: color-mix(in srgb, #bd93f9 28%, #282a36);
+  --hm-2: color-mix(in srgb, #bd93f9 52%, #282a36);
+  --hm-3: color-mix(in srgb, #bd93f9 78%, #282a36);
+  --hm-4: #bd93f9;
+}
+
+[data-theme="dracula"] body,
+[data-theme="dracula"] .app-shell {
+  background-color: #1e1f29;
+  color: #f8f8f2;
+}
+
+[data-theme="dracula"] .sidebar {
+  background-color: #242634;
+  border-right-color: rgba(248,248,242,0.12);
+}
+
+[data-theme="dracula"] .dash-header-card,
+[data-theme="dracula"] .kpi-card,
+[data-theme="dracula"] .panel-card,
+[data-theme="dracula"] .courses-list-card,
+[data-theme="dracula"] .question-stage,
+[data-theme="dracula"] .nav-rail,
+[data-theme="dracula"] .qbank-toolbar,
+[data-theme="dracula"] .session-ribbon,
+[data-theme="dracula"] .mock-card,
+[data-theme="dracula"] .clincher-card,
+[data-theme="dracula"] .curr-module,
+[data-theme="dracula"] .lab-drawer,
+[data-theme="dracula"] .calc-card,
+[data-theme="dracula"] .cmdk-dialog,
+[data-theme="dracula"] .modal-dialog,
+[data-theme="dracula"] .ring-card,
+[data-theme="dracula"] .fc-face {
+  background-color: #282a36;
+  border-color: rgba(248,248,242,0.12);
+  color: #f8f8f2;
+}
+
+[data-theme="dracula"] .option-btn,
+[data-theme="dracula"] .quick-tile,
+[data-theme="dracula"] .course-row,
+[data-theme="dracula"] .icon-btn,
+[data-theme="dracula"] .tool-chip,
+[data-theme="dracula"] .filter-pill,
+[data-theme="dracula"] .cmdk-trigger,
+[data-theme="dracula"] .input-control,
+[data-theme="dracula"] .select-control,
+[data-theme="dracula"] .rx-notes-textarea {
+  background-color: #313444;
+  border-color: rgba(248,248,242,0.12);
+  color: #f8f8f2;
+}
+
+[data-theme="dracula"] .option-btn:hover,
+[data-theme="dracula"] .quick-tile:hover,
+[data-theme="dracula"] .course-row:hover {
+  border-color: rgba(248,248,242,0.24);
+}
+
+[data-theme="dracula"] .nav-btn.active,
+[data-theme="dracula"] .filter-pill.active,
+[data-theme="dracula"] .lab-pill.active {
+  background-color: color-mix(in srgb, #bd93f9 16%, transparent);
+  border-color: #bd93f9;
+  color: #bd93f9;
+}
+
+[data-theme="dracula"] .btn-primary {
+  background-color: #bd93f9;
+  border-color: #bd93f9;
+  color: #041311;
+}
+
+[data-theme="dracula"] .btn-primary:hover {
+  background-color: #8be9fd;
+  border-color: #8be9fd;
+}
+
+
+/* --- Theme: Gruvbox Warm (Designer Dark) --- */
+[data-theme="gruvbox"] {
+  --bg-canvas: #1d2021;
+  --bg-subtle: #242424;
+  --bg-surface: #282828;
+  --bg-elevated: #32302f;
+  --bg-muted: #3c3836;
+  --bg-glass: color-mix(in srgb, #282828 88%, transparent);
+  --bg-sidebar: #242424;
+  --ink-primary: #ebdbb2;
+  --ink-secondary: #d5c4a1;
+  --ink-muted: #a89984;
+  --ink-subtle: #a89984;
+  --text-primary: #ebdbb2;
+  --text-secondary: #d5c4a1;
+  --text-muted: #a89984;
+  --border-subtle: rgba(235,219,178,0.13);
+  --border-default: rgba(235,219,178,0.13);
+  --border-strong: rgba(235,219,178,0.25);
+  --border: rgba(235,219,178,0.13);
+  --brand-accent: #fabd2f;
+  --brand-accent-hover: #fe8019;
+  --brand-accent-soft: color-mix(in srgb, #fabd2f 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #fabd2f 30%, transparent);
+  --teal: #fabd2f;
+  --shadow-sm: 0 2px 10px rgba(0,0,0,0.45);
+  --shadow-md: 0 10px 26px rgba(0,0,0,0.55);
+  --shadow-popover: 0 16px 38px rgba(0,0,0,0.68);
+  --hm-0: #3c3836;
+  --hm-1: color-mix(in srgb, #fabd2f 28%, #282828);
+  --hm-2: color-mix(in srgb, #fabd2f 52%, #282828);
+  --hm-3: color-mix(in srgb, #fabd2f 78%, #282828);
+  --hm-4: #fabd2f;
+}
+
+[data-theme="gruvbox"] body,
+[data-theme="gruvbox"] .app-shell {
+  background-color: #1d2021;
+  color: #ebdbb2;
+}
+
+[data-theme="gruvbox"] .sidebar {
+  background-color: #242424;
+  border-right-color: rgba(235,219,178,0.13);
+}
+
+[data-theme="gruvbox"] .dash-header-card,
+[data-theme="gruvbox"] .kpi-card,
+[data-theme="gruvbox"] .panel-card,
+[data-theme="gruvbox"] .courses-list-card,
+[data-theme="gruvbox"] .question-stage,
+[data-theme="gruvbox"] .nav-rail,
+[data-theme="gruvbox"] .qbank-toolbar,
+[data-theme="gruvbox"] .session-ribbon,
+[data-theme="gruvbox"] .mock-card,
+[data-theme="gruvbox"] .clincher-card,
+[data-theme="gruvbox"] .curr-module,
+[data-theme="gruvbox"] .lab-drawer,
+[data-theme="gruvbox"] .calc-card,
+[data-theme="gruvbox"] .cmdk-dialog,
+[data-theme="gruvbox"] .modal-dialog,
+[data-theme="gruvbox"] .ring-card,
+[data-theme="gruvbox"] .fc-face {
+  background-color: #282828;
+  border-color: rgba(235,219,178,0.13);
+  color: #ebdbb2;
+}
+
+[data-theme="gruvbox"] .option-btn,
+[data-theme="gruvbox"] .quick-tile,
+[data-theme="gruvbox"] .course-row,
+[data-theme="gruvbox"] .icon-btn,
+[data-theme="gruvbox"] .tool-chip,
+[data-theme="gruvbox"] .filter-pill,
+[data-theme="gruvbox"] .cmdk-trigger,
+[data-theme="gruvbox"] .input-control,
+[data-theme="gruvbox"] .select-control,
+[data-theme="gruvbox"] .rx-notes-textarea {
+  background-color: #32302f;
+  border-color: rgba(235,219,178,0.13);
+  color: #ebdbb2;
+}
+
+[data-theme="gruvbox"] .option-btn:hover,
+[data-theme="gruvbox"] .quick-tile:hover,
+[data-theme="gruvbox"] .course-row:hover {
+  border-color: rgba(235,219,178,0.25);
+}
+
+[data-theme="gruvbox"] .nav-btn.active,
+[data-theme="gruvbox"] .filter-pill.active,
+[data-theme="gruvbox"] .lab-pill.active {
+  background-color: color-mix(in srgb, #fabd2f 16%, transparent);
+  border-color: #fabd2f;
+  color: #fabd2f;
+}
+
+[data-theme="gruvbox"] .btn-primary {
+  background-color: #fabd2f;
+  border-color: #fabd2f;
+  color: #041311;
+}
+
+[data-theme="gruvbox"] .btn-primary:hover {
+  background-color: #fe8019;
+  border-color: #fe8019;
+}
+
+
+/* --- Theme: Catppuccin Mocha (Designer Dark) --- */
+[data-theme="catppuccin"] {
+  --bg-canvas: #181825;
+  --bg-subtle: #1e1e2e;
+  --bg-surface: #242436;
+  --bg-elevated: #2c2c42;
+  --bg-muted: #36364f;
+  --bg-glass: color-mix(in srgb, #242436 88%, transparent);
+  --bg-sidebar: #1e1e2e;
+  --ink-primary: #cdd6f4;
+  --ink-secondary: #bac2de;
+  --ink-muted: #9399b2;
+  --ink-subtle: #9399b2;
+  --text-primary: #cdd6f4;
+  --text-secondary: #bac2de;
+  --text-muted: #9399b2;
+  --border-subtle: rgba(205,214,244,0.12);
+  --border-default: rgba(205,214,244,0.12);
+  --border-strong: rgba(205,214,244,0.24);
+  --border: rgba(205,214,244,0.12);
+  --brand-accent: #94e2d5;
+  --brand-accent-hover: #89b4fa;
+  --brand-accent-soft: color-mix(in srgb, #94e2d5 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #94e2d5 30%, transparent);
+  --teal: #94e2d5;
+  --shadow-sm: 0 2px 10px rgba(0,0,0,0.45);
+  --shadow-md: 0 10px 26px rgba(0,0,0,0.55);
+  --shadow-popover: 0 16px 38px rgba(0,0,0,0.68);
+  --hm-0: #36364f;
+  --hm-1: color-mix(in srgb, #94e2d5 28%, #242436);
+  --hm-2: color-mix(in srgb, #94e2d5 52%, #242436);
+  --hm-3: color-mix(in srgb, #94e2d5 78%, #242436);
+  --hm-4: #94e2d5;
+}
+
+[data-theme="catppuccin"] body,
+[data-theme="catppuccin"] .app-shell {
+  background-color: #181825;
+  color: #cdd6f4;
+}
+
+[data-theme="catppuccin"] .sidebar {
+  background-color: #1e1e2e;
+  border-right-color: rgba(205,214,244,0.12);
+}
+
+[data-theme="catppuccin"] .dash-header-card,
+[data-theme="catppuccin"] .kpi-card,
+[data-theme="catppuccin"] .panel-card,
+[data-theme="catppuccin"] .courses-list-card,
+[data-theme="catppuccin"] .question-stage,
+[data-theme="catppuccin"] .nav-rail,
+[data-theme="catppuccin"] .qbank-toolbar,
+[data-theme="catppuccin"] .session-ribbon,
+[data-theme="catppuccin"] .mock-card,
+[data-theme="catppuccin"] .clincher-card,
+[data-theme="catppuccin"] .curr-module,
+[data-theme="catppuccin"] .lab-drawer,
+[data-theme="catppuccin"] .calc-card,
+[data-theme="catppuccin"] .cmdk-dialog,
+[data-theme="catppuccin"] .modal-dialog,
+[data-theme="catppuccin"] .ring-card,
+[data-theme="catppuccin"] .fc-face {
+  background-color: #242436;
+  border-color: rgba(205,214,244,0.12);
+  color: #cdd6f4;
+}
+
+[data-theme="catppuccin"] .option-btn,
+[data-theme="catppuccin"] .quick-tile,
+[data-theme="catppuccin"] .course-row,
+[data-theme="catppuccin"] .icon-btn,
+[data-theme="catppuccin"] .tool-chip,
+[data-theme="catppuccin"] .filter-pill,
+[data-theme="catppuccin"] .cmdk-trigger,
+[data-theme="catppuccin"] .input-control,
+[data-theme="catppuccin"] .select-control,
+[data-theme="catppuccin"] .rx-notes-textarea {
+  background-color: #2c2c42;
+  border-color: rgba(205,214,244,0.12);
+  color: #cdd6f4;
+}
+
+[data-theme="catppuccin"] .option-btn:hover,
+[data-theme="catppuccin"] .quick-tile:hover,
+[data-theme="catppuccin"] .course-row:hover {
+  border-color: rgba(205,214,244,0.24);
+}
+
+[data-theme="catppuccin"] .nav-btn.active,
+[data-theme="catppuccin"] .filter-pill.active,
+[data-theme="catppuccin"] .lab-pill.active {
+  background-color: color-mix(in srgb, #94e2d5 16%, transparent);
+  border-color: #94e2d5;
+  color: #94e2d5;
+}
+
+[data-theme="catppuccin"] .btn-primary {
+  background-color: #94e2d5;
+  border-color: #94e2d5;
+  color: #041311;
+}
+
+[data-theme="catppuccin"] .btn-primary:hover {
+  background-color: #89b4fa;
+  border-color: #89b4fa;
+}
+
+
+/* --- Theme: Solarized Dark (Designer Dark) --- */
+[data-theme="solarized"] {
+  --bg-canvas: #00212b;
+  --bg-subtle: #002833;
+  --bg-surface: #073642;
+  --bg-elevated: #0c404e;
+  --bg-muted: #134c5c;
+  --bg-glass: color-mix(in srgb, #073642 88%, transparent);
+  --bg-sidebar: #002833;
+  --ink-primary: #eee8d5;
+  --ink-secondary: #c9d2cf;
+  --ink-muted: #839496;
+  --ink-subtle: #839496;
+  --text-primary: #eee8d5;
+  --text-secondary: #c9d2cf;
+  --text-muted: #839496;
+  --border-subtle: rgba(238,232,213,0.13);
+  --border-default: rgba(238,232,213,0.13);
+  --border-strong: rgba(238,232,213,0.25);
+  --border: rgba(238,232,213,0.13);
+  --brand-accent: #2aa198;
+  --brand-accent-hover: #268bd2;
+  --brand-accent-soft: color-mix(in srgb, #2aa198 14%, transparent);
+  --brand-accent-ring: color-mix(in srgb, #2aa198 30%, transparent);
+  --teal: #2aa198;
+  --shadow-sm: 0 2px 10px rgba(0,0,0,0.45);
+  --shadow-md: 0 10px 26px rgba(0,0,0,0.55);
+  --shadow-popover: 0 16px 38px rgba(0,0,0,0.68);
+  --hm-0: #134c5c;
+  --hm-1: color-mix(in srgb, #2aa198 28%, #073642);
+  --hm-2: color-mix(in srgb, #2aa198 52%, #073642);
+  --hm-3: color-mix(in srgb, #2aa198 78%, #073642);
+  --hm-4: #2aa198;
+}
+
+[data-theme="solarized"] body,
+[data-theme="solarized"] .app-shell {
+  background-color: #00212b;
+  color: #eee8d5;
+}
+
+[data-theme="solarized"] .sidebar {
+  background-color: #002833;
+  border-right-color: rgba(238,232,213,0.13);
+}
+
+[data-theme="solarized"] .dash-header-card,
+[data-theme="solarized"] .kpi-card,
+[data-theme="solarized"] .panel-card,
+[data-theme="solarized"] .courses-list-card,
+[data-theme="solarized"] .question-stage,
+[data-theme="solarized"] .nav-rail,
+[data-theme="solarized"] .qbank-toolbar,
+[data-theme="solarized"] .session-ribbon,
+[data-theme="solarized"] .mock-card,
+[data-theme="solarized"] .clincher-card,
+[data-theme="solarized"] .curr-module,
+[data-theme="solarized"] .lab-drawer,
+[data-theme="solarized"] .calc-card,
+[data-theme="solarized"] .cmdk-dialog,
+[data-theme="solarized"] .modal-dialog,
+[data-theme="solarized"] .ring-card,
+[data-theme="solarized"] .fc-face {
+  background-color: #073642;
+  border-color: rgba(238,232,213,0.13);
+  color: #eee8d5;
+}
+
+[data-theme="solarized"] .option-btn,
+[data-theme="solarized"] .quick-tile,
+[data-theme="solarized"] .course-row,
+[data-theme="solarized"] .icon-btn,
+[data-theme="solarized"] .tool-chip,
+[data-theme="solarized"] .filter-pill,
+[data-theme="solarized"] .cmdk-trigger,
+[data-theme="solarized"] .input-control,
+[data-theme="solarized"] .select-control,
+[data-theme="solarized"] .rx-notes-textarea {
+  background-color: #0c404e;
+  border-color: rgba(238,232,213,0.13);
+  color: #eee8d5;
+}
+
+[data-theme="solarized"] .option-btn:hover,
+[data-theme="solarized"] .quick-tile:hover,
+[data-theme="solarized"] .course-row:hover {
+  border-color: rgba(238,232,213,0.25);
+}
+
+[data-theme="solarized"] .nav-btn.active,
+[data-theme="solarized"] .filter-pill.active,
+[data-theme="solarized"] .lab-pill.active {
+  background-color: color-mix(in srgb, #2aa198 16%, transparent);
+  border-color: #2aa198;
+  color: #2aa198;
+}
+
+[data-theme="solarized"] .btn-primary {
+  background-color: #2aa198;
+  border-color: #2aa198;
+  color: #041311;
+}
+
+[data-theme="solarized"] .btn-primary:hover {
+  background-color: #268bd2;
+  border-color: #268bd2;
+}
